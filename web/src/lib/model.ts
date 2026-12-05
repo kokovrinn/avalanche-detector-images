@@ -145,23 +145,7 @@ function buildPrediction(
     avalancheTypeIndex,
     avalancheTypeName: classes[avalancheTypeIndex],
     cam,
-    features,
-    featureDims,
   };
-}
-
-export function reclassify(
-  prediction: Prediction,
-  assets: ModelAssets,
-  threshold: number,
-): Prediction {
-  return buildPrediction(
-    prediction.features,
-    prediction.featureDims,
-    prediction.probabilities,
-    assets,
-    threshold,
-  );
 }
 
 export { BASE };

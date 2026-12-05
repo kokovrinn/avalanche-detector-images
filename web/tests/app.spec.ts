@@ -13,7 +13,7 @@ test("loads the ONNX model and classifies the four held-out examples", async ({ 
   await expect(page.locator(".zone-list li")).toHaveCount(11);
 
   const examples = [
-    { button: /Try the No avalanche/i, verdict: "No avalanche detected", detail: "below the" },
+    { button: /Try the No avalanche/i, verdict: "No avalanche detected", detail: "did not detect" },
     { button: /Try the Glide/i, verdict: "Avalanche signature detected", detail: "Glide avalanche" },
     { button: /Try the Loose/i, verdict: "Avalanche signature detected", detail: "Loose-snow avalanche" },
     { button: /Try the Slab/i, verdict: "Avalanche signature detected", detail: "Slab avalanche" },
@@ -26,18 +26,6 @@ test("loads the ONNX model and classifies the four held-out examples", async ({ 
     await expect(page.locator(".score-value")).not.toHaveText("0.0%");
     await expect(page.locator(".probability-value")).toHaveCount(4);
   }
-
-  const slider = page.locator("#detection-threshold");
-  await expect(slider).toHaveValue("0.5");
-  await slider.evaluate((element) => {
-    const input = element as HTMLInputElement;
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-    setter?.call(input, "0.65");
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.dispatchEvent(new Event("change", { bubbles: true }));
-  });
-  await expect(page.locator(".threshold-heading output")).toHaveText("0.65");
-  await expect(page.locator(".score-note")).toContainText("0.65");
 
   const [pngDownload] = await Promise.all([
     page.waitForEvent("download"),

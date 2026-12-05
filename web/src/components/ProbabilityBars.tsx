@@ -17,10 +17,13 @@ export function ProbabilityBars({
   ariaLabel,
   locale,
 }: ProbabilityBarsProps) {
+  const rows = classes
+    .map((name, index) => ({ name, index, value: probabilities[index] ?? 0 }))
+    .sort((left, right) => right.value - left.value);
+
   return (
     <div className="probability-list" role="list" aria-label={ariaLabel}>
-      {classes.map((name, index) => {
-        const value = probabilities[index] ?? 0;
+      {rows.map(({ name, index, value }) => {
         const percentage = value * 100;
         return (
           <div

@@ -42,9 +42,10 @@ The ResNet-50 backbone was initialized with the ImageNet weights distributed by 
 
 ## Reference map
 
-The reference-zones panel uses the Natural Earth 1:110m land outline (public domain),
+The mountain-regions panel uses the Natural Earth 1:110m land outline (public domain),
 downloaded from the [Natural Earth Vector repository](https://github.com/nvkelso/natural-earth-vector).
-The map is a qualitative geographical reference and is not a model output.
+The panel shows approximate geographic context only: it has no avalanche risk ratings and is not a
+model output.
 
 ## Software
 

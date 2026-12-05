@@ -25,7 +25,7 @@ const en = {
     sections: "Sections",
     how: "How it works",
     model: "Model card",
-    zones: "Reference zones",
+    zones: "Mountain regions",
     repo: "GitHub repository",
     star: "Star",
     stars: "stars",
@@ -99,14 +99,9 @@ const en = {
     avalanche: "Avalanche signature detected",
     noAvalanche: "No avalanche detected",
     avalancheDetail: (type: string) => `Most likely release type: ${type}`,
-    noAvalancheDetail: (threshold: string) =>
-      `P(avalanche) is below the ${threshold} decision threshold.`,
+    noAvalancheDetail: "The classifier did not detect an avalanche in this image.",
     pAvalanche: "P(avalanche)",
-    thresholdNote: (threshold: string) =>
-      `Threshold ${threshold} · the score is the complement of the “no avalanche” class.`,
-    thresholdLabel: "Detection threshold",
-    thresholdHint: (defaultValue: string) =>
-      `Adjust the operating point. The reported metrics use ${defaultValue}.`,
+    thresholdNote: "The score is the complement of the “no avalanche” class.",
     classProbabilities: "Class probabilities",
     softmax: "softmax · 4 classes",
     downloadPng: "Download PNG",
@@ -183,17 +178,12 @@ const en = {
     } as Record<string, string>,
   },
   zones: {
-    eyebrow: "Reference · qualitative",
-    title: "Avalanche regions",
+    eyebrow: "Reference · geography",
+    title: "Mountain regions",
     subtitle:
-      "Real-world regions with frequent avalanche activity. This is context, not a model output or a forecast.",
-    mapAria: "World map with reference avalanche regions",
-    note: "The dots are approximate geographic references from the original course demo. They are not calculated from the uploaded photograph.",
-    activities: {
-      veryHigh: "Very high",
-      high: "High",
-      moderate: "Moderate",
-    },
+      "Mountain regions used as geographic context. This is not avalanche risk data and not a model output.",
+    mapAria: "World map with reference mountain regions",
+    note: "Approximate coordinates from the original course demo. The outline is a Natural Earth reference map; no avalanche danger is implied.",
     items: {
       alps: "Alps",
       himalaya: "Himalaya",
@@ -253,7 +243,7 @@ const es: typeof en = {
     sections: "Secciones",
     how: "Cómo funciona",
     model: "Ficha del modelo",
-    zones: "Zonas de referencia",
+    zones: "Regiones de montaña",
     repo: "Repositorio de GitHub",
     star: "Estrella",
     stars: "estrellas",
@@ -328,14 +318,9 @@ const es: typeof en = {
     avalanche: "Avalancha detectada",
     noAvalanche: "No se detectó avalancha",
     avalancheDetail: (type: string) => `Tipo de avalancha más probable: ${type}`,
-    noAvalancheDetail: (threshold: string) =>
-      `P(avalancha) está por debajo del umbral de decisión de ${threshold}.`,
+    noAvalancheDetail: "El clasificador no detectó una avalancha en esta imagen.",
     pAvalanche: "P(avalancha)",
-    thresholdNote: (threshold: string) =>
-      `Umbral ${threshold} · la puntuación es el complemento de la clase «sin avalancha».`,
-    thresholdLabel: "Umbral de detección",
-    thresholdHint: (defaultValue: string) =>
-      `Ajusta el punto de operación. Las métricas reportadas usan ${defaultValue}.`,
+    thresholdNote: "La puntuación es el complemento de la clase «sin avalancha».",
     classProbabilities: "Probabilidades por clase",
     softmax: "softmax · 4 clases",
     downloadPng: "Descargar PNG",
@@ -413,17 +398,12 @@ const es: typeof en = {
     } as Record<string, string>,
   },
   zones: {
-    eyebrow: "Referencia · cualitativa",
-    title: "Regiones de avalanchas",
+    eyebrow: "Referencia · geografía",
+    title: "Regiones de montaña",
     subtitle:
-      "Regiones reales con actividad frecuente de avalanchas. Es contexto, no una salida del modelo ni un pronóstico.",
-    mapAria: "Mapa mundial con regiones de referencia de avalanchas",
-    note: "Los puntos son referencias geográficas aproximadas de la demo original del curso. No se calculan a partir de la fotografía subida.",
-    activities: {
-      veryHigh: "Muy alta",
-      high: "Alta",
-      moderate: "Moderada",
-    },
+      "Regiones de montaña usadas como contexto geográfico. No son datos de riesgo de avalanchas ni una salida del modelo.",
+    mapAria: "Mapa mundial con regiones de montaña de referencia",
+    note: "Coordenadas aproximadas del demo original del curso. El contorno es un mapa de referencia de Natural Earth; no implica peligro de avalanchas.",
     items: {
       alps: "Alpes",
       himalaya: "Himalaya",

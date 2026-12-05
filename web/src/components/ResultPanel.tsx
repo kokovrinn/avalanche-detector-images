@@ -2,7 +2,6 @@ import { renderOverlay } from "../lib/cam";
 import {
   CLASS_SLUGS,
   classSlugFromIndex,
-  formatDecimal,
   formatPercent,
   type Copy,
   type Locale,
@@ -18,9 +17,7 @@ interface ResultPanelProps {
   prepared: PreparedImage | null;
   copy: Copy;
   locale: Locale;
-  threshold: number;
   fileName: string | null;
-  onThresholdChange: (threshold: number) => void;
   onReset: () => void;
 }
 
@@ -52,7 +49,6 @@ function buildResultPng(
   prediction: Prediction,
   copy: Copy,
   locale: Locale,
-  threshold: number,
 ): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = 1200;
@@ -96,7 +92,7 @@ function buildResultPng(
   context.fillText(
     prediction.isAvalanche
       ? copy.result.avalancheDetail(avalancheType)
-      : copy.result.noAvalancheDetail(formatDecimal(threshold, locale, 2)),
+      : copy.result.noAvalancheDetail,
     40,
     202,
   );
@@ -137,9 +133,7 @@ export function ResultPanel({
   prepared,
   copy,
   locale,
-  threshold,
   fileName,
-  onThresholdChange,
   onReset,
 }: ResultPanelProps) {
   if (!prediction || !prepared) {
@@ -172,7 +166,7 @@ export function ResultPanel({
   const classes = CLASS_SLUGS.map((slug) => copy.classes[slug].full);
 
   const downloadPng = () => {
-    const canvas = buildResultPng(prepared, prediction, copy, locale, threshold);
+    const canvas = buildResultPng(prepared, prediction, copy, locale);
     canvas.toBlob((blob) => {
       if (blob) downloadBlob(blob, `avalanche-result-${timestamp()}.png`);
     }, "image/png");
@@ -183,7 +177,7 @@ export function ResultPanel({
       model: "Avalanche Detector · ResNet-50 int8",
       generated_at: new Date().toISOString(),
       source_image: fileName,
-      threshold,
+      threshold: prediction.threshold,
       p_avalanche: prediction.avalancheProbability,
       verdict: avalanche ? copy.result.avalanche : copy.result.noAvalanche,
       predicted_class: copy.classes[classSlugFromIndex(prediction.classIndex)].full,
@@ -223,7 +217,7 @@ export function ResultPanel({
           <p className="verdict-detail">
             {avalanche
               ? copy.result.avalancheDetail(avalancheType)
-              : copy.result.noAvalancheDetail(formatDecimal(prediction.threshold, locale, 2))}
+              : copy.result.noAvalancheDetail}
           </p>
         </div>
       </div>
@@ -237,29 +231,8 @@ export function ResultPanel({
         </div>
         <div className="score-track" aria-hidden="true">
           <span style={{ width: `${prediction.avalancheProbability * 100}%` }} />
-          <i style={{ left: `${prediction.threshold * 100}%` }} />
         </div>
-        <p className="score-note">
-          {copy.result.thresholdNote(formatDecimal(prediction.threshold, locale, 2))}
-        </p>
-      </div>
-
-      <div className="threshold-control">
-        <div className="threshold-heading">
-          <label htmlFor="detection-threshold">{copy.result.thresholdLabel}</label>
-          <output htmlFor="detection-threshold">{formatDecimal(threshold, locale, 2)}</output>
-        </div>
-        <input
-          id="detection-threshold"
-          type="range"
-          min="0.1"
-          max="0.9"
-          step="0.05"
-          value={threshold}
-          onChange={(event) => onThresholdChange(Number(event.target.value))}
-          aria-describedby="threshold-hint"
-        />
-        <p id="threshold-hint">{copy.result.thresholdHint(formatDecimal(0.5, locale, 2))}</p>
+        <p className="score-note">{copy.result.thresholdNote}</p>
       </div>
 
       <HeatmapViewer prepared={prepared} prediction={prediction} copy={copy} />

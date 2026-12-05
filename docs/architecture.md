@@ -155,8 +155,8 @@ is available as a GitHub Release for reproducibility.
 - `pytest`: preprocessing, softmax, CAM, colormap, data indexing, ONNX artifact.
 - `vitest`: CAM math, bilinear resize, colormap and locale number formatting.
 - Playwright: loads the real 24 MB model in Chromium, classifies all four examples, checks the
-  threshold control, PNG/JSON downloads, mobile layout, GitHub star button and a full offline
-  reload after the service worker has precached the model.
+  PNG/JSON downloads, reference zones, mobile layout, GitHub star button and a full offline reload
+  after the service worker has precached the model.
 
 ## Deployment
 

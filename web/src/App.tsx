@@ -16,7 +16,7 @@ import {
   type Locale,
   type Theme,
 } from "./lib/i18n";
-import { BASE, loadModelAssets, predict, reclassify, type LoadProgress } from "./lib/model";
+import { BASE, loadModelAssets, predict, type LoadProgress } from "./lib/model";
 import { prepareImage, type PreparedImage } from "./lib/preprocess";
 import type { ExampleImage, ModelAssets, Prediction } from "./lib/types";
 
@@ -36,7 +36,6 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [threshold, setThreshold] = useState(0.5);
   const [locale, setLocale] = useState<Locale>(preferredLocale);
   const [theme, setTheme] = useState<Theme>(preferredTheme);
   const [fontScale, setFontScale] = useState(preferredFontScale);
@@ -133,7 +132,7 @@ export default function App() {
           pendingFile.current = nextFile;
           return;
         }
-        const result = await predict(assets, image, threshold);
+        const result = await predict(assets, image);
         setPrediction(result);
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : copy.errors.imageProcess);
@@ -141,7 +140,7 @@ export default function App() {
         setBusy(false);
       }
     },
-    [assets, copy, threshold],
+    [assets, copy],
   );
 
   useEffect(() => {
@@ -150,20 +149,13 @@ export default function App() {
     if (!queued || !prepared || prediction) return;
     pendingFile.current = null;
     setBusy(true);
-    predict(assets, prepared, threshold)
+    predict(assets, prepared)
       .then(setPrediction)
       .catch((cause: unknown) =>
         setError(cause instanceof Error ? cause.message : copy.errors.modelRun),
       )
       .finally(() => setBusy(false));
-  }, [assets, prepared, prediction, copy, threshold]);
-
-  useEffect(() => {
-    if (!assets || !prediction) return;
-    setPrediction((current) =>
-      current ? reclassify(current, assets, threshold) : current,
-    );
-  }, [assets, threshold]);
+  }, [assets, prepared, prediction, copy]);
 
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
@@ -336,9 +328,7 @@ export default function App() {
             prepared={prepared}
             copy={copy}
             locale={locale}
-            threshold={threshold}
             fileName={file?.name ?? null}
-            onThresholdChange={setThreshold}
             onReset={newPhoto}
           />
         </div>

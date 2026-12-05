@@ -13,7 +13,7 @@ leave the device.
 
 [![Avalanche Detector interface preview](docs/screenshots/preview.png)](https://kokovrinn.github.io/avalanche-detector-images/)
 
-*Interface preview · [full desktop screenshot](docs/screenshots/desktop.png) · [light theme](docs/screenshots/light.png) · [reference zones](docs/screenshots/zones.png).*
+*Interface preview · [full desktop screenshot](docs/screenshots/desktop.png) · [light theme](docs/screenshots/light.png) · [mountain regions](docs/screenshots/zones.png).*
 
 [![Live demo](https://img.shields.io/badge/live%20demo-GitHub%20Pages-22d3ee)](https://kokovrinn.github.io/avalanche-detector-images/)
 [![CI](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/ci.yml/badge.svg)](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/ci.yml)
@@ -26,14 +26,12 @@ leave the device.
 
 - **Four classes:** no avalanche, glide avalanche, loose-snow avalanche, slab avalanche.
 - **Binary verdict:** `P(avalanche) = 1 - P(no avalanche)` with a 0.50 decision threshold.
-- **Adjustable operating point:** move the detection threshold in the UI and see the verdict and
-  CAM update. The model-card metrics are reported at 0.50.
 - **Explanation:** a gradient-free CAM computed from the `layer4` feature map and the final
   fully-connected weights.
 - **Transparent model card:** per-class precision/recall/F1, robustness table and quantization
   agreement, all visible in the app.
-- **Reference regions:** a qualitative world map of avalanche regions, clearly separated from the
-  model output and restored from the original course demo.
+- **Mountain regions:** a neutral geographic reference map restored from the original course demo.
+  It contains no avalanche risk ratings and is clearly separated from the model output.
 - **Private by design:** preprocessing, inference and heatmaps all happen in the browser. There is
   no upload endpoint and no analytics.
 - **Offline after the first visit:** a service worker precaches the app shell, ONNX model,

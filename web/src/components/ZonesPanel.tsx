@@ -2,31 +2,24 @@ import type { Copy } from "../lib/i18n";
 import { WORLD_MAP_PATH } from "./worldMapPath";
 
 const ZONES = [
-  { key: "alps", lat: 46, lon: 10, activity: "veryHigh", size: 5 },
-  { key: "himalaya", lat: 28, lon: 86, activity: "veryHigh", size: 5 },
-  { key: "blanca", lat: -9.1, lon: -77.5, activity: "high", size: 4 },
-  { key: "rockies", lat: 46, lon: -110, activity: "high", size: 4 },
-  { key: "alaska", lat: 62, lon: -150, activity: "high", size: 4 },
-  { key: "caucasus", lat: 43, lon: 43, activity: "high", size: 4 },
-  { key: "japan", lat: 37, lon: 138, activity: "high", size: 4 },
-  { key: "andes", lat: -33, lon: -70, activity: "high", size: 4 },
-  { key: "norway", lat: 62, lon: 8, activity: "moderate", size: 3 },
-  { key: "pyrenees", lat: 42.7, lon: 0, activity: "moderate", size: 3 },
-  { key: "tianshan", lat: 42, lon: 80, activity: "moderate", size: 3 },
+  { key: "alps", lat: 46, lon: 10 },
+  { key: "himalaya", lat: 28, lon: 86 },
+  { key: "blanca", lat: -9.1, lon: -77.5 },
+  { key: "rockies", lat: 46, lon: -110 },
+  { key: "alaska", lat: 62, lon: -150 },
+  { key: "caucasus", lat: 43, lon: 43 },
+  { key: "japan", lat: 37, lon: 138 },
+  { key: "andes", lat: -33, lon: -70 },
+  { key: "norway", lat: 62, lon: 8 },
+  { key: "pyrenees", lat: 42.7, lon: 0 },
+  { key: "tianshan", lat: 42, lon: 80 },
 ] as const;
-
-type Zone = (typeof ZONES)[number];
-type Activity = Zone["activity"];
 
 function project(lat: number, lon: number): { x: number; y: number } {
   return {
     x: ((lon + 180) / 360) * 1000,
     y: ((90 - lat) / 180) * 500,
   };
-}
-
-function activityLabel(copy: Copy, activity: Activity): string {
-  return copy.zones.activities[activity];
 }
 
 interface ZonesPanelProps {
@@ -53,19 +46,9 @@ export function ZonesPanel({ copy }: ZonesPanelProps) {
               const { x, y } = project(zone.lat, zone.lon);
               return (
                 <g key={zone.key}>
-                  <circle
-                    className={`zone-ring zone-${zone.activity}`}
-                    cx={x}
-                    cy={y}
-                    r={zone.size * 2.8}
-                  />
-                  <circle
-                    className={`zone-dot zone-${zone.activity}`}
-                    cx={x}
-                    cy={y}
-                    r={zone.size}
-                  >
-                    <title>{`${copy.zones.items[zone.key]} · ${activityLabel(copy, zone.activity)}`}</title>
+                  <circle className="zone-ring" cx={x} cy={y} r={11} />
+                  <circle className="zone-dot" cx={x} cy={y} r={5}>
+                    <title>{copy.zones.items[zone.key]}</title>
                   </circle>
                 </g>
               );
@@ -76,9 +59,6 @@ export function ZonesPanel({ copy }: ZonesPanelProps) {
         <ul className="zone-list" aria-label={copy.zones.title}>
           {ZONES.map((zone) => (
             <li key={zone.key}>
-              <span className={`zone-badge zone-${zone.activity}`}>
-                {activityLabel(copy, zone.activity)}
-              </span>
               <span>{copy.zones.items[zone.key]}</span>
               <small>
                 {Math.abs(zone.lat).toFixed(1)}°{zone.lat >= 0 ? "N" : "S"} ·{" "}
