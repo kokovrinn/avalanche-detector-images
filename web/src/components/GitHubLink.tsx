@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 
 import type { Copy } from "../lib/i18n";
-import { StarIcon } from "./Icons";
+import { GitHubIcon } from "./Icons";
 
-interface GitHubStarsProps {
+interface GitHubLinkProps {
   repository: string;
   copy: Copy;
 }
@@ -12,7 +12,7 @@ interface GitHubRepository {
   stargazers_count?: number;
 }
 
-export function GitHubStars({ repository, copy }: GitHubStarsProps) {
+export function GitHubLink({ repository, copy }: GitHubLinkProps) {
   const [stars, setStars] = useState(0);
 
   useEffect(() => {
@@ -27,28 +27,30 @@ export function GitHubStars({ repository, copy }: GitHubStarsProps) {
         }
       })
       .catch(() => {
-        /* A missing star count should never block the demo. */
+        /* The GitHub button still works if the public API is unavailable. */
       });
     return () => {
       cancelled = true;
     };
   }, [repository]);
 
-  // Do not reserve space for a zero counter: it reads as a broken widget.
-  if (stars <= 0) return null;
-
   const href = `https://github.com/${repository}`;
+  const hasStars = stars > 0;
+  const label = hasStars
+    ? `${copy.nav.repo}: ${stars} ${copy.nav.stars}`
+    : copy.nav.repo;
+
   return (
     <a
-      className="github-stars"
+      className={`github-link ${hasStars ? "has-stars" : ""}`}
       href={href}
       target="_blank"
       rel="noreferrer"
-      aria-label={`${copy.nav.repo}: ${stars} ${copy.nav.stars}`}
-      title={`${stars} ${copy.nav.stars} · ${copy.nav.repo}`}
+      aria-label={label}
+      title={label}
     >
-      <StarIcon />
-      <span>{stars}</span>
+      <GitHubIcon />
+      {hasStars ? <span className="github-count">{stars}</span> : null}
     </a>
   );
 }

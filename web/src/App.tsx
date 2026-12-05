@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { GitHubStars } from "./components/GitHubStars";
+import { GitHubLink } from "./components/GitHubLink";
 import { HeaderControls } from "./components/HeaderControls";
 import { MountainIcon, ShieldIcon, SparkIcon } from "./components/Icons";
 import { ModelDetails } from "./components/ModelDetails";
@@ -235,7 +235,7 @@ export default function App() {
             <a href="#how">{copy.nav.how}</a>
             <a href="#model">{copy.nav.model}</a>
           </nav>
-          <GitHubStars repository={REPOSITORY_SLUG} copy={copy} />
+          <GitHubLink repository={REPOSITORY_SLUG} copy={copy} />
           <HeaderControls
             copy={copy}
             locale={locale}

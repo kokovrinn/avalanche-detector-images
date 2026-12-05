@@ -208,12 +208,14 @@ button {
   background: rgba(255, 255, 255, 0.04);
 }
 
-.github-stars {
+.github-link {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 34px;
-  padding: 0 9px;
+  justify-content: center;
+  gap: 6px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--control-surface);
@@ -224,19 +226,30 @@ button {
   text-decoration: none;
   transition:
     border-color 150ms ease,
-    color 150ms ease;
+    color 150ms ease,
+    background-color 150ms ease;
 }
 
-.github-stars svg {
-  width: 14px;
-  height: 14px;
-  color: var(--warm);
+.github-link.has-stars {
+  width: auto;
+  padding: 0 9px;
 }
 
-.github-stars:hover {
-  border-color: rgba(251, 191, 36, 0.45);
+.github-link svg {
+  width: 18px;
+  height: 18px;
+  color: currentColor;
+}
+
+.github-link:hover {
+  border-color: var(--border-strong);
   color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
   text-decoration: none;
+}
+
+.github-count {
+  line-height: 1;
 }
 
 .preferences {
@@ -1857,8 +1870,7 @@ td {
     padding: 8px 10px;
   }
 
-  .site-nav,
-  .github-stars {
+  .site-nav {
     display: none;
   }
 

@@ -75,6 +75,19 @@ test("switches language, theme and font size and persists them", async ({ page }
   expect(persisted).toBe(after);
 });
 
+test("shows the GitHub star count only when it is positive", async ({ page }) => {
+  await page.route("https://api.github.com/repos/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ stargazers_count: 42 }),
+    }),
+  );
+  await page.goto("/");
+  await expect(page.locator(".github-link.has-stars")).toBeVisible();
+  await expect(page.locator(".github-count")).toHaveText("42");
+});
+
 test("keeps the mobile layout inside the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");

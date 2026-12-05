@@ -9,9 +9,11 @@ type, and produces a class activation map (CAM) showing which regions influenced
 There is no inference server: the ONNX model runs locally through WebAssembly, so images never
 leave the device.
 
-[![Avalanche Detector desktop view](docs/screenshots/desktop.png)
+*Thesis project and maintained by **Monica Chambi Flores**.*
 
-![Avalanche Detector light theme](docs/screenshots/light.png)](https://github.com/kokovrinn/avalanche-detector-images)
+[![Avalanche Detector interface preview](docs/screenshots/preview.png)](https://kokovrinn.github.io/avalanche-detector-images/)
+
+*Interface preview · [full desktop screenshot](docs/screenshots/desktop.png) · [light theme](docs/screenshots/light.png).*
 
 [![Live demo](https://img.shields.io/badge/live%20demo-GitHub%20Pages-22d3ee)](https://kokovrinn.github.io/avalanche-detector-images/)
 [![CI](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/ci.yml/badge.svg)](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/ci.yml)
