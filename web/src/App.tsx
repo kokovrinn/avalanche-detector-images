@@ -10,7 +10,7 @@ import type { ExampleImage, ModelAssets, Prediction } from "./lib/types";
 
 const MAX_BYTES = 12 * 1024 * 1024;
 const REPOSITORY_URL =
-  import.meta.env.VITE_REPO_URL ?? "https://github.com/sonedxe/avalanche-detector";
+  import.meta.env.VITE_REPO_URL ?? "https://github.com/kokovrinn/avalanche-detector-images";
 const DEFAULT_CLASSES = [
   "No avalanche",
   "Glide avalanche",

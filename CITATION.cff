@@ -4,7 +4,7 @@ title: "Avalanche Detector"
 type: software
 version: 0.1.0
 license: MIT
-repository-code: "https://github.com/sonedxe/avalanche-detector"
+repository-code: "https://github.com/kokovrinn/avalanche-detector-images"
 abstract: >-
   ResNet-50 classifier for detecting avalanches in mountain photographs and
   classifying the avalanche release type. Includes a browser-based ONNX demo.
