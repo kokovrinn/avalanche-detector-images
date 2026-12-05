@@ -26,6 +26,9 @@ artifacts:
 examples:
 	$(PYTHON) scripts/extract_examples.py
 
+brand:
+	$(PYTHON) scripts/generate_brand_assets.py
+
 web-install:
 	cd web && $(NPM) install
 

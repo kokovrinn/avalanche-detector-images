@@ -1,18 +1,29 @@
+import {
+  CLASS_SLUGS,
+  formatDecimal,
+  formatMegabytes,
+  formatPercent,
+  type Copy,
+  type Locale,
+} from "../lib/i18n";
 import type { ModelCard, RobustnessRow } from "../lib/types";
 
 interface ModelDetailsProps {
   card: ModelCard;
+  copy: Copy;
+  locale: Locale;
 }
 
-function percent(value: number | undefined): string {
-  return value === undefined ? "—" : `${(value * 100).toFixed(1)}%`;
+function percent(value: number | undefined, locale: Locale): string {
+  return value === undefined ? "—" : formatPercent(value, locale);
 }
 
-function fileSize(bytes: number): string {
-  return `${(bytes / 1_000_000).toFixed(1)} MB`;
+function delta(value: number, locale: Locale): string {
+  const formatted = formatDecimal(value, locale, 3);
+  return value > 0 ? `+${formatted}` : formatted;
 }
 
-export function ModelDetails({ card }: ModelDetailsProps) {
+export function ModelDetails({ card, copy, locale }: ModelDetailsProps) {
   const production = card.metrics.production_onnx_int8;
   const source = card.metrics.source;
   const robustness: RobustnessRow[] = card.metrics.robustness_source_pytorch ?? [];
@@ -20,24 +31,24 @@ export function ModelDetails({ card }: ModelDetailsProps) {
 
   const metrics = [
     {
-      label: "4-class accuracy",
-      value: percent(production?.four_class.accuracy ?? source?.four_class.accuracy),
-      note: "exact release type",
+      label: copy.model.metrics.accuracy,
+      value: percent(production?.four_class.accuracy ?? source?.four_class.accuracy, locale),
+      note: copy.model.metrics.accuracyNote,
     },
     {
-      label: "Macro F1",
-      value: percent(production?.four_class.f1_macro ?? source?.four_class.f1_macro),
-      note: "balanced across classes",
+      label: copy.model.metrics.macroF1,
+      value: percent(production?.four_class.f1_macro ?? source?.four_class.f1_macro, locale),
+      note: copy.model.metrics.macroF1Note,
     },
     {
-      label: "Detection F1",
-      value: percent(production?.binary_detection.f1 ?? source?.binary_detection.f1),
-      note: "avalanche vs. none",
+      label: copy.model.metrics.detectionF1,
+      value: percent(production?.binary_detection.f1 ?? source?.binary_detection.f1, locale),
+      note: copy.model.metrics.detectionF1Note,
     },
     {
-      label: "Detection AUC",
-      value: percent(production?.binary_detection.auc ?? source?.binary_detection.auc),
-      note: "ranking quality",
+      label: copy.model.metrics.auc,
+      value: percent(production?.binary_detection.auc ?? source?.binary_detection.auc, locale),
+      note: copy.model.metrics.aucNote,
     },
   ];
 
@@ -45,19 +56,20 @@ export function ModelDetails({ card }: ModelDetailsProps) {
     <section className="panel model-panel" id="model" aria-labelledby="model-title">
       <div className="panel-heading">
         <div>
-          <p className="eyebrow">03 · Model card</p>
-          <h2 id="model-title">What is running, and how well</h2>
+          <p className="eyebrow">{copy.model.eyebrow}</p>
+          <h2 id="model-title">{copy.model.title}</h2>
         </div>
-        <span className="model-chip">ResNet-50 · int8 · {fileSize(card.artifacts.onnx_int8.bytes)}</span>
+        <span className="model-chip">
+          {copy.model.chip(formatMegabytes(card.artifacts.onnx_int8.bytes, locale))}
+        </span>
       </div>
 
       <p className="model-intro">
-        A four-class ResNet-50 fine-tuned on the{" "}
+        {copy.model.introBefore}{" "}
         <a href={`https://doi.org/${card.dataset.doi}`} target="_blank" rel="noreferrer">
-          UIBK Avalanche Dataset
+          {card.dataset.name}
         </a>{" "}
-        ({card.dataset.license}). Production numbers below come from the quantized ONNX model on{" "}
-        {production ? "491 held-out photographs" : "the original validation run"}.
+        ({card.dataset.license}). {copy.model.introAfter}
       </p>
 
       <div className="metric-grid">
@@ -72,67 +84,60 @@ export function ModelDetails({ card }: ModelDetailsProps) {
 
       <div className="model-notes">
         <p>
-          <strong>Threshold:</strong> {card.threshold.toFixed(2)}.{" "}
-          <strong>Input:</strong> {card.input.size}×{card.input.size} RGB.{" "}
-          <strong>Classes:</strong> {card.classes.join(" · ")}.
+          <strong>{copy.model.threshold}:</strong> {formatDecimal(card.threshold, locale, 2)}.{" "}
+          <strong>{copy.model.input}:</strong> {card.input.size}×{card.input.size} RGB.{" "}
+          <strong>{copy.model.classes}:</strong>{" "}
+          {CLASS_SLUGS.map((slug) => copy.classes[slug].full).join(" · ")}.
         </p>
         {agreement !== undefined ? (
-          <p>
-            <strong>Quantization check:</strong> {percent(agreement)} of test predictions match the
-            PyTorch checkpoint. Aggregate metrics are preserved; individual decisions can change
-            after int8 quantization.
-          </p>
+          <p>{copy.model.quantization(formatPercent(agreement, locale))}</p>
         ) : null}
       </div>
 
       {robustness.length > 0 ? (
         <details className="robustness">
-          <summary>Robustness to image processing (source PyTorch run)</summary>
+          <summary>{copy.model.robustnessSummary}</summary>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Operation</th>
-                  <th scope="col">Detection F1</th>
-                  <th scope="col">4-class F1</th>
-                  <th scope="col">Δ detection F1</th>
+                  <th scope="col">{copy.model.operation}</th>
+                  <th scope="col">{copy.model.detectionF1}</th>
+                  <th scope="col">{copy.model.fourClassF1}</th>
+                  <th scope="col">{copy.model.delta}</th>
                 </tr>
               </thead>
               <tbody>
                 {robustness.map((row) => (
                   <tr key={row.operation}>
-                    <td>{row.operation}</td>
-                    <td>{row.f1_detection.toFixed(3)}</td>
-                    <td>{row.f1_macro_4class.toFixed(3)}</td>
+                    <td>{copy.model.operations[row.operation] ?? row.operation}</td>
+                    <td>{formatDecimal(row.f1_detection, locale, 3)}</td>
+                    <td>{formatDecimal(row.f1_macro_4class, locale, 3)}</td>
                     <td className={row.delta_f1_detection < 0 ? "delta-negative" : "delta-neutral"}>
-                      {row.delta_f1_detection > 0 ? "+" : ""}
-                      {row.delta_f1_detection.toFixed(3)}
+                      {delta(row.delta_f1_detection, locale)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="micro-copy">
-            Smoothing filters reduce detection performance, especially the median filter. The
-            production int8 model is evaluated separately on clean test images.
-          </p>
+          <p className="micro-copy">{copy.model.robustnessNote}</p>
         </details>
       ) : null}
 
       <div className="limitations">
-        <h3>Limitations</h3>
+        <h3>{copy.model.limitationsTitle}</h3>
         <ul>
-          {card.limitations.map((limitation) => (
+          {copy.model.limitations.map((limitation) => (
             <li key={limitation}>{limitation}</li>
           ))}
         </ul>
         <p>
-          Dataset: {card.dataset.name}. DOI{" "}
+          {copy.model.datasetLabel}: {card.dataset.name}. {copy.model.doiLabel}{" "}
           <a href={`https://doi.org/${card.dataset.doi}`} target="_blank" rel="noreferrer">
             {card.dataset.doi}
           </a>
-          . The archive is licensed under Apache-2.0; the web application is MIT.
+          . {copy.model.datasetLicense}
         </p>
       </div>
     </section>

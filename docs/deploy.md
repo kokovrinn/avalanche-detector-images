@@ -36,8 +36,10 @@ custom domain or a user site (`https://owner.github.io/`), change `VITE_BASE` to
 
 - `https://<owner>.github.io/<repository>/` should return 200.
 - The browser console should show no errors.
-- The status badge in the hero should reach **Model ready**.
+- The status badge in the hero should reach **Model ready** (or **Modelo listo** in Spanish).
 - Selecting **Slab** should return **Avalanche signature detected** with a slab type.
+- Switching the header to **ES** should translate the interface; the moon/sun control should switch
+  themes; `A−` / `A+` should resize the root font and survive a reload.
 - The Network panel should show one 24 MB `.onnx` request and one 14 MB `.wasm` request on first
   load; subsequent loads are cached.
 
@@ -110,6 +112,9 @@ also includes model compilation and is slower than subsequent runs.
 - No image is uploaded; there is no server endpoint.
 - No cookies, analytics or third-party scripts are used by the app.
 - The app does not store images in `localStorage` or IndexedDB.
+- The optional GitHub star counter requests the public GitHub API. It sends no image data and is
+  hidden when the repository has zero stars; only preferences (language, theme, font size) are
+  stored locally.
 - The dataset and example images are served as static files under the dataset license.
 
 ## Rollback

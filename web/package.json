@@ -2,6 +2,7 @@
   "name": "avalanche-detector-web",
   "private": true,
   "version": "0.1.0",
+  "author": "Monica Chambi Flores",
   "type": "module",
   "scripts": {
     "dev": "vite",

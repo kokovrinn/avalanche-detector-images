@@ -9,7 +9,7 @@ description = "ResNet-50 avalanche detection from mountain photographs, with a b
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "Avalanche Detector contributors" }]
+authors = [{ name = "Monica Chambi Flores" }]
 keywords = ["avalanche", "computer-vision", "resnet", "onnx", "grad-cam"]
 dependencies = [
   "numpy>=1.26",

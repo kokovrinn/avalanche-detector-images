@@ -4,6 +4,7 @@
 
 | Field | Value |
 |---|---|
+| Author | Monica Chambi Flores (thesis project) |
 | Model | ResNet-50 fine-tuned from ImageNet weights |
 | Task | Image-level 4-class classification and binary avalanche detection |
 | Input | 256 × 256 RGB, ImageNet mean/std |

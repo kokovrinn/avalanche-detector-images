@@ -9,7 +9,8 @@ abstract: >-
   ResNet-50 classifier for detecting avalanches in mountain photographs and
   classifying the avalanche release type. Includes a browser-based ONNX demo.
 authors:
-  - name: "Avalanche Detector contributors"
+  - family-names: "Chambi Flores"
+    given-names: "Monica"
 references:
   - type: dataset
     title: "UIBK Avalanche Dataset"

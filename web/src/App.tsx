@@ -1,9 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { GitHubStars } from "./components/GitHubStars";
+import { HeaderControls } from "./components/HeaderControls";
+import { MountainIcon, ShieldIcon, SparkIcon } from "./components/Icons";
 import { ModelDetails } from "./components/ModelDetails";
-import { GitHubIcon, MountainIcon, ShieldIcon, SparkIcon } from "./components/Icons";
 import { ResultPanel } from "./components/ResultPanel";
 import { UploadPanel } from "./components/UploadPanel";
+import {
+  copies,
+  preferredFontScale,
+  preferredLocale,
+  preferredTheme,
+  STORAGE_KEYS,
+  type Locale,
+  type Theme,
+} from "./lib/i18n";
 import { BASE, loadModelAssets, predict, type LoadProgress } from "./lib/model";
 import { prepareImage, type PreparedImage } from "./lib/preprocess";
 import type { ExampleImage, ModelAssets, Prediction } from "./lib/types";
@@ -11,12 +22,7 @@ import type { ExampleImage, ModelAssets, Prediction } from "./lib/types";
 const MAX_BYTES = 12 * 1024 * 1024;
 const REPOSITORY_URL =
   import.meta.env.VITE_REPO_URL ?? "https://github.com/kokovrinn/avalanche-detector-images";
-const DEFAULT_CLASSES = [
-  "No avalanche",
-  "Glide avalanche",
-  "Loose-snow avalanche",
-  "Slab avalanche",
-];
+const REPOSITORY_SLUG = REPOSITORY_URL.replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "");
 
 export default function App() {
   const [assets, setAssets] = useState<ModelAssets | null>(null);
@@ -28,7 +34,44 @@ export default function App() {
   const [prediction, setPrediction] = useState<Prediction | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [locale, setLocale] = useState<Locale>(preferredLocale);
+  const [theme, setTheme] = useState<Theme>(preferredTheme);
+  const [fontScale, setFontScale] = useState(preferredFontScale);
   const pendingFile = useRef<File | null>(null);
+  const copy = copies[locale];
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = copy.meta.title;
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.setAttribute("content", copy.meta.description);
+    try {
+      localStorage.setItem(STORAGE_KEYS.locale, locale);
+    } catch {
+      /* localStorage can be unavailable */
+    }
+  }, [locale, copy]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    themeColor?.setAttribute("content", theme === "dark" ? "#060c17" : "#f5f8fc");
+    try {
+      localStorage.setItem(STORAGE_KEYS.theme, theme);
+    } catch {
+      /* localStorage can be unavailable */
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.style.fontSize = `${fontScale}%`;
+    try {
+      localStorage.setItem(STORAGE_KEYS.fontScale, String(fontScale));
+    } catch {
+      /* localStorage can be unavailable */
+    }
+  }, [fontScale]);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,7 +83,7 @@ export default function App() {
       })
       .catch((cause: unknown) => {
         if (!cancelled) {
-          setModelError(cause instanceof Error ? cause.message : "The model could not be loaded");
+          setModelError(cause instanceof Error ? cause.message : copy.errors.modelRun);
         }
       });
 
@@ -56,16 +99,18 @@ export default function App() {
     return () => {
       cancelled = true;
     };
+    // The model is loaded once; copy errors are handled by the render fallback.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const processFile = useCallback(
     async (nextFile: File) => {
       if (!nextFile.type.startsWith("image/")) {
-        setError("That file is not an image. Try a JPG, PNG or WebP photograph.");
+        setError(copy.errors.imageType);
         return;
       }
       if (nextFile.size > MAX_BYTES) {
-        setError("The image is larger than 12 MB. Resize it and try again.");
+        setError(copy.errors.imageSize);
         return;
       }
 
@@ -89,12 +134,12 @@ export default function App() {
         const result = await predict(assets, image);
         setPrediction(result);
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : "The image could not be processed");
+        setError(cause instanceof Error ? cause.message : copy.errors.imageProcess);
       } finally {
         setBusy(false);
       }
     },
-    [assets],
+    [assets, copy],
   );
 
   useEffect(() => {
@@ -106,10 +151,10 @@ export default function App() {
     predict(assets, prepared)
       .then(setPrediction)
       .catch((cause: unknown) =>
-        setError(cause instanceof Error ? cause.message : "The model could not run"),
+        setError(cause instanceof Error ? cause.message : copy.errors.modelRun),
       )
       .finally(() => setBusy(false));
-  }, [assets, prepared, prediction]);
+  }, [assets, prepared, prediction, copy]);
 
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
@@ -126,75 +171,105 @@ export default function App() {
     try {
       setBusy(true);
       const response = await fetch(`${BASE}examples/${example.file}`);
-      if (!response.ok) throw new Error("Example image could not be loaded");
+      if (!response.ok) throw new Error(copy.errors.example);
       const blob = await response.blob();
       const nextFile = new File([blob], example.file, { type: blob.type || "image/jpeg" });
       await processFile(nextFile);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "The example could not be loaded");
+      setError(cause instanceof Error ? cause.message : copy.errors.example);
+    } finally {
       setBusy(false);
     }
   };
 
-  const reset = () => {
+  const clearPhoto = useCallback(() => {
     setFile(null);
     setPrepared(null);
     setPrediction(null);
     setError(null);
     pendingFile.current = null;
-  };
+  }, []);
 
-  const classes = assets?.fc.class_names ?? assets?.card.classes ?? DEFAULT_CLASSES;
+  const newPhoto = useCallback(() => {
+    clearPhoto();
+    // Only the explicit "New photo" action moves the viewport. The X/Remove
+    // controls must leave the page exactly where the user is.
+    requestAnimationFrame(() => {
+      document.getElementById("upload-title")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }, [clearPhoto]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && (prepared || prediction)) clearPhoto();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [prepared, prediction, clearPhoto]);
 
   return (
     <div className="site-shell">
-      <header className="site-header">
-        <a className="brand" href="#top" aria-label="Avalanche Detector home">
-          <span className="brand-mark">
-            <MountainIcon />
-          </span>
+      <header className={`site-header ${scrolled ? "is-stuck" : ""}`}>
+        <a className="brand" href="#top" aria-label={copy.a11y.home}>
+          <img
+            className="brand-favicon"
+            src={`${BASE}favicon.svg`}
+            alt=""
+            width={42}
+            height={42}
+          />
           <span>
             <strong>Avalanche Detector</strong>
-            <small>computer vision · UIBK</small>
+            <small>{copy.brandTagline}</small>
           </span>
         </a>
-        <nav className="site-nav" aria-label="Sections">
-          <a href="#how">How it works</a>
-          <a href="#model">Model card</a>
-          <a
-            className="nav-icon"
-            href={REPOSITORY_URL}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub repository"
-          >
-            <GitHubIcon />
-          </a>
-        </nav>
+        <div className="header-right">
+          <nav className="site-nav" aria-label={copy.nav.sections}>
+            <a href="#how">{copy.nav.how}</a>
+            <a href="#model">{copy.nav.model}</a>
+          </nav>
+          <GitHubStars repository={REPOSITORY_SLUG} copy={copy} />
+          <HeaderControls
+            copy={copy}
+            locale={locale}
+            theme={theme}
+            fontScale={fontScale}
+            onLocale={setLocale}
+            onTheme={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
+            onFontScale={setFontScale}
+          />
+        </div>
       </header>
 
       <main id="top">
         <section className="hero">
           <div className="hero-copy">
             <p className="eyebrow">
-              <SparkIcon /> Computer vision for mountain photography
+              <SparkIcon /> {copy.hero.eyebrow}
             </p>
             <h1>
-              Read the mountain
-              <span>before you read the report.</span>
+              {copy.hero.title}
+              <span>{copy.hero.titleAccent}</span>
             </h1>
-            <p className="hero-lede">
-              A ResNet-50 classifier estimates whether an avalanche is visible, which release type
-              it resembles, and which parts of the photograph influenced the decision. Everything
-              runs in your browser.
-            </p>
+            <p className="hero-lede">{copy.hero.lede}</p>
             <div className="hero-badges">
               <span>
-                <ShieldIcon /> Images never leave this device
+                <ShieldIcon /> {copy.hero.privacy}
               </span>
               <span className="status-dot">
                 <i className={assets ? "is-ready" : modelError ? "is-error" : ""} />
-                {assets ? "Model ready" : modelError ? "Model unavailable" : "Loading model"}
+                {assets
+                  ? copy.hero.statusReady
+                  : modelError
+                    ? copy.hero.statusError
+                    : copy.hero.statusLoading}
               </span>
             </div>
           </div>
@@ -202,36 +277,29 @@ export default function App() {
           <div className="hero-visual" aria-hidden="true">
             <div className="hero-image">
               <img src={`${BASE}examples/slab.jpg`} alt="" />
+              <span className="scan-grid" />
               <span className="scan-line" />
-              <span className="scan-label">held-out example · slab</span>
+              <span className="scan-corners" />
+              <span className="scan-label">{copy.hero.sample}</span>
             </div>
             <div className="hero-orbit orbit-one" />
             <div className="hero-orbit orbit-two" />
           </div>
         </section>
 
-        <section className="method-strip" id="how" aria-label="How it works">
-          <div>
-            <span className="step-number">01</span>
-            <h2>Upload</h2>
-            <p>A field photograph, a phone snapshot or one of the held-out examples.</p>
-          </div>
-          <div>
-            <span className="step-number">02</span>
-            <h2>Classify</h2>
-            <p>ResNet-50 runs locally through ONNX Runtime Web; nothing is uploaded.</p>
-          </div>
-          <div>
-            <span className="step-number">03</span>
-            <h2>Inspect</h2>
-            <p>Check the four probabilities and the CAM heatmap before trusting the verdict.</p>
-          </div>
+        <section className="method-strip" id="how" aria-label={copy.nav.how}>
+          {copy.method.steps.map((step, index) => (
+            <div key={step.title}>
+              <span className="step-number">{String(index + 1).padStart(2, "0")}</span>
+              <h2>{step.title}</h2>
+              <p>{step.body}</p>
+            </div>
+          ))}
         </section>
 
         {modelError ? (
           <div className="notice notice-error" role="alert">
-            <strong>The model could not be loaded.</strong> {modelError}. Reload the page or check
-            that the ONNX artifacts are present.
+            <strong>{copy.errors.modelTitle}</strong> {modelError}. {copy.errors.modelBody}
           </div>
         ) : null}
         {error ? (
@@ -242,6 +310,7 @@ export default function App() {
 
         <div className="workspace">
           <UploadPanel
+            copy={copy}
             examples={examples}
             previewUrl={prepared?.previewUrl ?? null}
             fileName={file?.name ?? null}
@@ -250,31 +319,27 @@ export default function App() {
             modelProgress={modelProgress}
             onFile={(nextFile) => void processFile(nextFile)}
             onExample={(example) => void handleExample(example)}
+            onClear={clearPhoto}
           />
           <ResultPanel
             prediction={prediction}
             prepared={prepared}
-            classes={classes}
-            onReset={reset}
+            copy={copy}
+            locale={locale}
+            onReset={newPhoto}
           />
         </div>
 
-        {assets ? <ModelDetails card={assets.card} /> : null}
+        {assets ? <ModelDetails card={assets.card} copy={copy} locale={locale} /> : null}
 
         <section className="science-note" aria-labelledby="science-title">
           <div className="science-mark">
             <MountainIcon />
           </div>
           <div>
-            <p className="eyebrow">A note on scope</p>
-            <h2 id="science-title">A classifier is not a forecast.</h2>
-            <p>
-              The model labels the visible content of one photograph. It was trained on images from
-              the Alps and its accuracy is limited; it has not been validated in the Andes. Snowpack,
-              slope angle, wind loading and recent weather remain outside its input. Always consult
-              the official avalanche bulletin and trained professionals before entering avalanche
-              terrain.
-            </p>
+            <p className="eyebrow">{copy.science.eyebrow}</p>
+            <h2 id="science-title">{copy.science.title}</h2>
+            <p>{copy.science.body}</p>
           </div>
         </section>
       </main>
@@ -284,15 +349,22 @@ export default function App() {
           <span className="footer-mark">
             <MountainIcon />
           </span>
-          <p>
-            Built from a ResNet-50 fine-tuning lab. Dataset:{" "}
-            <a href="https://doi.org/10.48323/h07f4-qzd17" target="_blank" rel="noreferrer">
-              UIBK Avalanche Dataset
-            </a>{" "}
-            (Apache-2.0). Code: MIT.
-          </p>
+          <div className="footer-copy">
+            <p>
+              {copy.footer.built}{" "}
+              <a href="https://doi.org/10.48323/h07f4-qzd17" target="_blank" rel="noreferrer">
+                UIBK Avalanche Dataset
+              </a>{" "}
+              (Apache-2.0). {copy.footer.code}{" "}
+              <a href={REPOSITORY_URL} target="_blank" rel="noreferrer">
+                {copy.footer.github}
+              </a>
+              .
+            </p>
+            <p className="footer-credit">{copy.footer.credit}</p>
+          </div>
         </div>
-        <p className="footer-note">Academic project · not for operational use.</p>
+        <p className="footer-note">{copy.footer.note}</p>
       </footer>
     </div>
   );

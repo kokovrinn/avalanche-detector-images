@@ -1,5 +1,9 @@
 # Attribution
 
+## Project author
+
+**Monica Chambi Flores** — thesis project and owner of this implementation.
+
 ## Dataset
 
 **UIBK Avalanche Dataset** (v0.0.1, 2023)

@@ -25,13 +25,65 @@ test("loads the ONNX model and classifies the four held-out examples", async ({ 
     await expect(page.locator(".probability-value")).toHaveCount(4);
   }
 
+  // Regression: the heatmap canvas must redraw after switching back from Original.
+  await page.getByRole("button", { name: "Original", exact: true }).click();
+  await page.getByRole("button", { name: "Heatmap", exact: true }).click();
+  await expect(page.locator("canvas.result-canvas")).toBeVisible();
+  const pixel = await page.evaluate(() => {
+    const canvas = document.querySelector("canvas.result-canvas");
+    if (!canvas) return null;
+    const data = canvas.getContext("2d")?.getImageData(128, 128, 1, 1).data;
+    return data ? Array.from(data) : null;
+  });
+  expect(pixel).not.toBeNull();
+  expect(pixel?.slice(0, 3)).not.toEqual([0, 0, 0]);
+
+  // Clearing from the photo overlay must return to the empty upload state and
+  // must not move the viewport (the X used to call scrollIntoView).
+  const clearButton = page.getByRole("button", { name: "Remove selected photo" });
+  await clearButton.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  const scrollBeforeClear = await page.evaluate(() => window.scrollY);
+  await clearButton.click();
+  await page.waitForTimeout(300);
+  const scrollAfterClear = await page.evaluate(() => window.scrollY);
+  expect(Math.abs(scrollAfterClear - scrollBeforeClear)).toBeLessThanOrEqual(1);
+  await expect(page.locator(".dropzone-empty")).toContainText("Choose a photo");
+  await expect(page.locator(".empty-state")).toContainText("Nothing to read yet");
+
   expect(consoleErrors).toEqual([]);
+});
+
+test("switches language, theme and font size and persists them", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "ES" }).click();
+  await expect(page.locator("h1")).toContainText("Lee la montaña");
+  await expect(page.locator("#upload-title")).toHaveText("Sube una foto de montaña");
+
+  await page.getByRole("button", { name: /Cambiar a modo claro/i }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+  const before = await page.evaluate(() => document.documentElement.style.fontSize);
+  await page.getByRole("button", { name: /Aumentar el tamaño de la letra/i }).click();
+  const after = await page.evaluate(() => document.documentElement.style.fontSize);
+  expect(after).not.toBe(before);
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("h1")).toContainText("Lee la montaña");
+  const persisted = await page.evaluate(() => document.documentElement.style.fontSize);
+  expect(persisted).toBe(after);
 });
 
 test("keeps the mobile layout inside the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Read the mountain/i })).toBeVisible();
+  for (let step = 0; step < 5; step += 1) {
+    await page.getByRole("button", { name: /Increase font size/i }).click();
+  }
+  const scale = await page.evaluate(() => document.documentElement.style.fontSize);
+  expect(scale).toBe("125%");
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

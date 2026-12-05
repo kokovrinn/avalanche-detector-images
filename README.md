@@ -9,7 +9,9 @@ type, and produces a class activation map (CAM) showing which regions influenced
 There is no inference server: the ONNX model runs locally through WebAssembly, so images never
 leave the device.
 
-[![Avalanche Detector desktop view](docs/screenshots/desktop.png)](https://github.com/kokovrinn/avalanche-detector-images)
+[![Avalanche Detector desktop view](docs/screenshots/desktop.png)
+
+![Avalanche Detector light theme](docs/screenshots/light.png)](https://github.com/kokovrinn/avalanche-detector-images)
 
 [![Live demo](https://img.shields.io/badge/live%20demo-GitHub%20Pages-22d3ee)](https://kokovrinn.github.io/avalanche-detector-images/)
 [![CI](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/ci.yml/badge.svg)](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/ci.yml)
@@ -26,6 +28,9 @@ leave the device.
   fully-connected weights.
 - **Private by design:** preprocessing, inference and heatmaps all happen in the browser. There is
   no upload endpoint and no analytics.
+- **Bilingual and accessible:** English and Spanish UI, light and dark themes, 85–125% font scaling
+  with `A−` / `A+`, keyboard focus rings and reduced-motion support. Preferences persist in
+  `localStorage`.
 - **Reproducible pipeline:** download, split, train, evaluate, export and browser demo are separate
   scripts with tests.
 
@@ -128,9 +133,10 @@ cd web && npm run test:e2e  # Playwright + Chromium
 
 ```text
 src/avalanche_detector/   Python package: data, model, train, evaluate, export
-scripts/                  Thin command-line entry points
+scripts/                  CLI entry points and brand-asset generation
 web/                      Vite + React + TypeScript browser application
 web/public/models/        Committed ONNX int8, FC weights and model card
+web/public/favicon.svg    Generated favicon and PWA-style icons
 tests/                    Python unit and integration tests
 docs/                     Architecture, model card, experiments, deployment
 notebooks/                English Colab quickstart
@@ -209,7 +215,13 @@ the Apache License 2.0.
 Example photographs in `web/public/examples/` are held-out test images from the same dataset. See
 [`docs/ATTRIBUTION.md`](docs/ATTRIBUTION.md).
 
+## Author
+
+Developed by **Monica Chambi Flores** as part of a thesis project on computer vision for avalanche
+detection. She owns and maintains this implementation.
+
 ## License
 
-Code and documentation: MIT. Dataset: Apache-2.0. The model weights are distributed for research
-and demonstration; check the dataset license before commercial use.
+Code and documentation: MIT, copyright © 2026 Monica Chambi Flores. Dataset: Apache-2.0. The model
+weights are distributed for research and demonstration; check the dataset license before commercial
+use.
