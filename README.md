@@ -2,6 +2,8 @@
 
 **A ResNet-50 classifier for avalanche photographs that runs entirely in the browser.**
 
+**Live demo:** https://kokovrinn.github.io/avalanche-detector-images/
+
 The model estimates whether a mountain photograph contains an avalanche, classifies the release
 type, and produces a class activation map (CAM) showing which regions influenced the decision.
 There is no inference server: the ONNX model runs locally through WebAssembly, so images never
@@ -9,6 +11,7 @@ leave the device.
 
 [![Avalanche Detector desktop view](docs/screenshots/desktop.png)](https://github.com/kokovrinn/avalanche-detector-images)
 
+[![Live demo](https://img.shields.io/badge/live%20demo-GitHub%20Pages-22d3ee)](https://kokovrinn.github.io/avalanche-detector-images/)
 [![CI](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/ci.yml/badge.svg)](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/ci.yml)
 [![Deploy](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/deploy-pages.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0f766e)](LICENSE)
