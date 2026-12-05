@@ -1637,6 +1637,132 @@ td {
   line-height: 1.6;
 }
 
+.zones-panel {
+  margin-top: 22px;
+}
+
+.zones-subtitle {
+  max-width: 850px;
+  margin: -6px 0 20px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.zones-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.zones-map {
+  overflow: hidden;
+  aspect-ratio: 2 / 1;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.09), transparent 60%),
+    rgba(4, 10, 20, 0.36);
+}
+
+.zones-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.world-land {
+  fill: rgba(30, 58, 95, 0.6);
+  stroke: rgba(103, 232, 249, 0.28);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+
+.zone-veryHigh {
+  --zone-color: #f87171;
+}
+
+.zone-high {
+  --zone-color: #fb923c;
+}
+
+.zone-moderate {
+  --zone-color: #fbbf24;
+}
+
+.zone-ring {
+  fill: none;
+  stroke: var(--zone-color);
+  stroke-width: 1.2;
+  opacity: 0.3;
+}
+
+.zone-dot {
+  fill: var(--zone-color);
+  stroke: rgba(6, 12, 23, 0.7);
+  stroke-width: 1;
+  filter: drop-shadow(0 0 6px var(--zone-color));
+}
+
+.zone-list {
+  max-height: 380px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--control-surface);
+  list-style: none;
+}
+
+.zone-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.zone-list li:last-child {
+  border-bottom: 0;
+}
+
+.zone-list small {
+  color: var(--faint);
+  font-size: 0.6rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.zone-badge {
+  padding: 3px 6px;
+  border-radius: 999px;
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.zone-badge.zone-veryHigh {
+  background: rgba(248, 113, 113, 0.14);
+  color: #fca5a5;
+}
+
+.zone-badge.zone-high {
+  background: rgba(251, 146, 60, 0.14);
+  color: #fdba74;
+}
+
+.zone-badge.zone-moderate {
+  background: rgba(251, 191, 36, 0.13);
+  color: #fde68a;
+}
+
 .science-note {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1904,6 +2030,33 @@ td {
   background: linear-gradient(120deg, rgba(8, 145, 178, 0.08), transparent 55%);
 }
 
+[data-theme="light"] .zones-map {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(8, 145, 178, 0.08), transparent 60%),
+    rgba(255, 255, 255, 0.55);
+}
+
+[data-theme="light"] .world-land {
+  fill: rgba(148, 163, 184, 0.5);
+  stroke: rgba(15, 23, 42, 0.22);
+}
+
+[data-theme="light"] .zone-list {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+[data-theme="light"] .zone-badge.zone-veryHigh {
+  color: #b91c1c;
+}
+
+[data-theme="light"] .zone-badge.zone-high {
+  color: #c2410c;
+}
+
+[data-theme="light"] .zone-badge.zone-moderate {
+  color: #a16207;
+}
+
 [data-theme="light"] .verdict-alert {
   background: linear-gradient(90deg, rgba(220, 38, 38, 0.08), rgba(255, 255, 255, 0.55) 70%);
 }
@@ -1962,6 +2115,14 @@ td {
 
   .metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .zones-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .zone-list {
+    max-height: none;
   }
 }
 

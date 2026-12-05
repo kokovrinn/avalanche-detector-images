@@ -6,6 +6,7 @@ import { MountainIcon, ShieldIcon, SparkIcon } from "./components/Icons";
 import { ModelDetails } from "./components/ModelDetails";
 import { ResultPanel } from "./components/ResultPanel";
 import { UploadPanel } from "./components/UploadPanel";
+import { ZonesPanel } from "./components/ZonesPanel";
 import {
   copies,
   preferredFontScale,
@@ -242,6 +243,7 @@ export default function App() {
           <nav className="site-nav" aria-label={copy.nav.sections}>
             <a href="#how">{copy.nav.how}</a>
             <a href="#model">{copy.nav.model}</a>
+            <a href="#zones">{copy.nav.zones}</a>
           </nav>
           <GitHubLink repository={REPOSITORY_SLUG} copy={copy} locale={locale} />
           <HeaderControls
@@ -342,6 +344,8 @@ export default function App() {
         </div>
 
         {assets ? <ModelDetails card={assets.card} copy={copy} locale={locale} /> : null}
+
+        <ZonesPanel copy={copy} />
 
         <section className="science-note" aria-labelledby="science-title">
           <div className="science-mark">

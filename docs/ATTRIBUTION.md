@@ -40,6 +40,12 @@ The source list is also stored in `web/public/examples/examples.json`.
 The ResNet-50 backbone was initialized with the ImageNet weights distributed by `torchvision`
 (BSD-3-Clause). The fine-tuned checkpoint is a derivative of those weights and the UIBK dataset.
 
+## Reference map
+
+The reference-zones panel uses the Natural Earth 1:110m land outline (public domain),
+downloaded from the [Natural Earth Vector repository](https://github.com/nvkelso/natural-earth-vector).
+The map is a qualitative geographical reference and is not a model output.
+
 ## Software
 
 - PyTorch and torchvision — BSD-style licenses.

@@ -9,6 +9,8 @@ test("loads the ONNX model and classifies the four held-out examples", async ({ 
 
   await page.goto("/");
   await expect(page.getByText("Model ready")).toBeVisible({ timeout: 180_000 });
+  await expect(page.locator("#zones")).toBeVisible();
+  await expect(page.locator(".zone-list li")).toHaveCount(11);
 
   const examples = [
     { button: /Try the No avalanche/i, verdict: "No avalanche detected", detail: "below the" },

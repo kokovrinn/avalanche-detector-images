@@ -29,6 +29,9 @@ examples:
 brand:
 	$(PYTHON) scripts/generate_brand_assets.py
 
+map:
+	$(PYTHON) scripts/generate_world_map.py
+
 web-install:
 	cd web && $(NPM) install
 
