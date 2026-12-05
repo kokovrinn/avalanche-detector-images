@@ -19,9 +19,6 @@ models/*.onnx
 # Local tooling
 .tools/
 
-# Original course notebooks (not versioned; see notebooks/README.md)
-notebooks/legacy/
-
 # Frontend
 web/node_modules/
 web/dist/
