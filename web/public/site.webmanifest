@@ -4,7 +4,7 @@
   "description": "Browser-based ResNet-50 avalanche detector with ONNX int8 and CAM explainability.",
   "start_url": ".",
   "scope": ".",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#060c17",
   "theme_color": "#060c17",
   "icons": [

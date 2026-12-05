@@ -335,6 +335,7 @@ export default function App() {
             copy={copy}
             locale={locale}
             threshold={threshold}
+            fileName={file?.name ?? null}
             onThresholdChange={setThreshold}
             onReset={newPhoto}
           />

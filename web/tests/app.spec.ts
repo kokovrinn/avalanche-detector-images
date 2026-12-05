@@ -37,6 +37,18 @@ test("loads the ONNX model and classifies the four held-out examples", async ({ 
   await expect(page.locator(".threshold-heading output")).toHaveText("0.65");
   await expect(page.locator(".score-note")).toContainText("0.65");
 
+  const [pngDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download PNG" }).click(),
+  ]);
+  expect(pngDownload.suggestedFilename()).toMatch(/\.png$/);
+
+  const [jsonDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download JSON" }).click(),
+  ]);
+  expect(jsonDownload.suggestedFilename()).toMatch(/\.json$/);
+
   // Regression: the heatmap canvas must redraw after switching back from Original.
   await page.getByRole("button", { name: "Original", exact: true }).click();
   await page.getByRole("button", { name: "Heatmap", exact: true }).click();
@@ -104,6 +116,8 @@ test("keeps the mobile layout inside the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Read the mountain/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Use camera" })).toBeVisible();
+  await expect(page.locator('input[capture="environment"]')).toHaveCount(1);
   for (let step = 0; step < 5; step += 1) {
     await page.getByRole("button", { name: /Increase font size/i }).click();
   }

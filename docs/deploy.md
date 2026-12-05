@@ -42,6 +42,9 @@ custom domain or a user site (`https://owner.github.io/`), change `VITE_BASE` to
   themes; `A−` / `A+` should resize the root font and survive a reload.
 - The Network panel should show one 24 MB `.onnx` request and one 14 MB `.wasm` request on first
   load; subsequent loads are cached.
+- After the service worker installs, enabling **Offline** in DevTools and reloading should still
+  reach **Model ready** and allow inference. The service worker and manifest require HTTPS (or
+  localhost), which GitHub Pages and Cloudflare Pages provide.
 
 ## Cloudflare Pages (optional)
 
@@ -73,15 +76,16 @@ uses a single WASM thread, which works correctly but is slower on large images.
 The browser path avoids the 512 MB constraint and the sleep cycle. The trade-off is the first model
 download. The model and WASM are cacheable; the page itself is under 1 MB.
 
-## Caching and model updates
+## Caching, offline and model updates
 
-The model filename is stable (`avalanche_resnet50_int8.onnx`). GitHub Pages and CDNs cache it
-aggressively. If you replace the model, either:
+The PWA service worker precaches the app shell, ONNX model, WebAssembly runtime, metadata and
+examples. `registerType: "autoUpdate"` activates a new worker after a deploy and removes stale
+precache entries. Visitors need one online visit after an update before the new version is cached.
 
-- rename it with a version/hash and update `web/src/lib/model.ts`, or
-- purge the CDN cache after deploying.
-
-The current model card includes the SHA-256 of the int8 artifact. Verify it after an update:
+The model filename is stable (`avalanche_resnet50_int8.onnx`). If you replace the model without
+changing the filename, Workbox still sees a new revision hash and refreshes it. For a manual CDN
+setup, purge the cache after deploying. The current model card includes the SHA-256 of the int8
+artifact. Verify it after an update:
 
 ```bash
 shasum -a 256 web/public/models/avalanche_resnet50_int8.onnx

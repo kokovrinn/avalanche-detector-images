@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 
 export default defineConfig({
@@ -30,6 +31,19 @@ export default defineConfig({
         }
       },
     },
+    VitePWA({
+      registerType: "autoUpdate",
+      injectRegister: "auto",
+      manifest: false,
+      workbox: {
+        globPatterns: [
+          "**/*.{js,css,html,svg,png,ico,jpg,jpeg,webp,avif,json,webmanifest,onnx,wasm,mjs}",
+        ],
+        maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,
+        navigateFallback: "index.html",
+        cleanupOutdatedCaches: true,
+      },
+    }),
   ],
   server: {
     port: 5173,

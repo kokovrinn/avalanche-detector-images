@@ -34,9 +34,13 @@ leave the device.
   agreement, all visible in the app.
 - **Private by design:** preprocessing, inference and heatmaps all happen in the browser. There is
   no upload endpoint and no analytics.
+- **Offline after the first visit:** a service worker precaches the app shell, ONNX model,
+  WebAssembly runtime and examples. The manifest makes the app installable as a PWA.
 - **Bilingual and accessible:** English and Spanish UI, light and dark themes, 85–125% font scaling
   with `A−` / `A+`, keyboard focus rings and reduced-motion support. Preferences persist in
   `localStorage`.
+- **Mobile camera and export:** take a photo directly from the phone camera, and download the
+  prediction as a PNG result card or a JSON summary.
 - **Reproducible pipeline:** download, split, train, evaluate, export and browser demo are separate
   scripts with tests.
 
@@ -76,7 +80,8 @@ Static hosting (GitHub Pages / Cloudflare Pages)
 
 The browser downloads the model once, normalizes the image on a canvas, runs the network with
 ONNX Runtime Web and computes the CAM with a few matrix operations. The first visit transfers about
-38 MB (24 MB model + 14 MB WebAssembly runtime); the browser caches both.
+38 MB (24 MB model + 14 MB WebAssembly runtime); the service worker precaches the app shell, model
+and runtime, so later visits work offline.
 
 ### Why not a Python server?
 

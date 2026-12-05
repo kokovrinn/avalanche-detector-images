@@ -3,7 +3,7 @@ import { useRef, useState, type DragEvent } from "react";
 import type { ClassSlug, Copy } from "../lib/i18n";
 import { BASE, type LoadProgress } from "../lib/model";
 import type { ExampleImage } from "../lib/types";
-import { CloseIcon, RefreshIcon, TrashIcon, UploadIcon } from "./Icons";
+import { CameraIcon, CloseIcon, RefreshIcon, TrashIcon, UploadIcon } from "./Icons";
 
 interface UploadPanelProps {
   copy: Copy;
@@ -31,6 +31,7 @@ export function UploadPanel({
   onClear,
 }: UploadPanelProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
   const hasPreview = Boolean(previewUrl);
@@ -131,11 +132,37 @@ export function UploadPanel({
         ) : null}
       </div>
 
+      {!hasPreview ? (
+        <div className="upload-tools">
+          <button
+            className="camera-button"
+            type="button"
+            onClick={() => cameraRef.current?.click()}
+            disabled={busy}
+          >
+            <CameraIcon />
+            {copy.upload.camera}
+          </button>
+        </div>
+      ) : null}
+
       <input
         ref={inputRef}
         className="sr-only"
         type="file"
         accept="image/jpeg,image/png,image/webp,image/avif"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) onFile(file);
+          event.target.value = "";
+        }}
+      />
+      <input
+        ref={cameraRef}
+        className="sr-only"
+        type="file"
+        accept="image/*"
+        capture="environment"
         onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) onFile(file);

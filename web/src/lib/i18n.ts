@@ -80,6 +80,7 @@ const en = {
     loadingHint: "The first visit downloads the quantized network once, then it stays cached.",
     examples: "Or try a held-out example",
     exampleAria: (label: string) => `Try the ${label} example`,
+    camera: "Use camera",
     reading: "Reading the mountain…",
   },
   result: {
@@ -107,6 +108,10 @@ const en = {
       `Adjust the operating point. The reported metrics use ${defaultValue}.`,
     classProbabilities: "Class probabilities",
     softmax: "softmax · 4 classes",
+    downloadPng: "Download PNG",
+    downloadJson: "Download JSON",
+    pngSubtitle: "ResNet-50 · ONNX int8 · browser inference",
+    exportDisclaimer: "Not for operational avalanche forecasting.",
     micro:
       "The verdict describes what this classifier sees in the whole photograph. It is not an official avalanche forecast and it cannot establish whether a slope is safe to cross.",
   },
@@ -277,6 +282,7 @@ const es: typeof en = {
       "La primera visita descarga la red cuantizada una vez; después queda en caché.",
     examples: "O prueba un ejemplo reservado",
     exampleAria: (label: string) => `Probar el ejemplo: ${label}`,
+    camera: "Usar cámara",
     reading: "Leyendo la montaña…",
   },
   result: {
@@ -304,6 +310,10 @@ const es: typeof en = {
       `Ajusta el punto de operación. Las métricas reportadas usan ${defaultValue}.`,
     classProbabilities: "Probabilidades por clase",
     softmax: "softmax · 4 clases",
+    downloadPng: "Descargar PNG",
+    downloadJson: "Descargar JSON",
+    pngSubtitle: "ResNet-50 · ONNX int8 · inferencia en el navegador",
+    exportDisclaimer: "No apto para pronóstico operativo de avalanchas.",
     micro:
       "El veredicto describe lo que este clasificador ve en toda la fotografía. No es un pronóstico oficial de avalanchas y no puede establecer si una pendiente es segura para cruzar.",
   },
