@@ -1,0 +1,22 @@
+[
+  {
+    "file": "none.jpg",
+    "label": "No avalanche",
+    "source": "images/none/2021-02-05 villgratental (7).jpg"
+  },
+  {
+    "file": "glide.jpg",
+    "label": "Glide avalanche",
+    "source": "images/glide/2019-11-10 suedliches osttirol (1).jpg"
+  },
+  {
+    "file": "loose.jpg",
+    "label": "Loose-snow avalanche",
+    "source": "images/loose/2022-03-19 vorderer kesselkopf (72).jpg"
+  },
+  {
+    "file": "slab.jpg",
+    "label": "Slab avalanche",
+    "source": "images/slab/2017-05-10 nasswand (4).jpg"
+  }
+]

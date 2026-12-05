@@ -1,0 +1,8 @@
+operation,accuracy_4class,f1_macro_4class,precision_detection,recall_detection,f1_detection,delta_f1_detection
+Original,0.5906,0.5813,0.8311,0.8702,0.8502,0.0
+Mean filter (3×3),0.5397,0.5382,0.8553,0.7514,0.8,-0.0502
+Gaussian filter (5×5),0.5092,0.5117,0.869,0.6961,0.773,-0.0772
+Median filter (5×5),0.4318,0.437,0.8852,0.511,0.648,-0.2022
+Rotation (15°),0.5723,0.5735,0.8435,0.8039,0.8232,-0.027
+"Translation (15 px, 10 px)",0.5479,0.5499,0.8246,0.8702,0.8468,-0.0034
+Scaling (1.15×),0.5927,0.5787,0.8438,0.8508,0.8473,-0.0029

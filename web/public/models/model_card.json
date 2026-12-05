@@ -1,0 +1,223 @@
+{
+  "name": "Avalanche Detector",
+  "version": "0.1.0",
+  "architecture": "ResNet-50 fine-tuned from ImageNet weights",
+  "input": {
+    "size": 256,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "layout": "NCHW"
+  },
+  "classes": [
+    "No avalanche",
+    "Glide avalanche",
+    "Loose-snow avalanche",
+    "Slab avalanche"
+  ],
+  "threshold": 0.5,
+  "dataset": {
+    "name": "UIBK Avalanche Dataset",
+    "doi": "10.48323/h07f4-qzd17",
+    "license": "Apache-2.0",
+    "citation": "University of Innsbruck, Lo.La Peak Solutions GmbH, Avalanche Warning Service Tyrol, Avalanche Warning Service Bavaria (2023). UIBK Avalanche Dataset (v0.0.1). https://doi.org/10.48323/h07f4-qzd17"
+  },
+  "metrics": {
+    "source": "PyTorch ResNet-50 checkpoint (original course run)",
+    "split": "partici\u00f3n estratificada propia (88 % / 12 %)",
+    "image_size": 256,
+    "images": {
+      "train": 1331,
+      "validation": 235,
+      "test": 491
+    },
+    "epochs": 8,
+    "best_epoch": 7,
+    "four_class": {
+      "accuracy": 0.5906313645621182,
+      "f1_macro": 0.5812765040686776
+    },
+    "binary_detection": {
+      "accuracy": 0.7739307535641547,
+      "precision": 0.8311345646437994,
+      "recall": 0.8701657458563536,
+      "f1": 0.8502024291497976,
+      "auc": 0.8014261852756006,
+      "threshold": 0.5
+    },
+    "production_onnx_int8": {
+      "four_class": {
+        "accuracy": 0.604887983706721,
+        "f1_macro": 0.5854020276633374,
+        "per_class": {
+          "No avalanche": {
+            "precision": 0.5491803278688525,
+            "recall": 0.5193798449612403,
+            "f1": 0.5338645418326693,
+            "support": 129
+          },
+          "Glide avalanche": {
+            "precision": 0.6588235294117647,
+            "recall": 0.6511627906976745,
+            "f1": 0.6549707602339181,
+            "support": 86
+          },
+          "Loose-snow avalanche": {
+            "precision": 0.4,
+            "recall": 0.64,
+            "f1": 0.49230769230769234,
+            "support": 50
+          },
+          "Slab avalanche": {
+            "precision": 0.696078431372549,
+            "recall": 0.6283185840707964,
+            "f1": 0.6604651162790698,
+            "support": 226
+          }
+        }
+      },
+      "binary_detection": {
+        "accuracy": 0.780040733197556,
+        "precision": 0.8290155440414507,
+        "recall": 0.8839779005524862,
+        "f1": 0.8556149732620321,
+        "auc": 0.7724956100903678,
+        "threshold": 0.5,
+        "positive_labels": 362,
+        "negative_labels": 129
+      }
+    },
+    "pytorch_checkpoint": {
+      "four_class": {
+        "accuracy": 0.5885947046843177,
+        "f1_macro": 0.5781850662998205,
+        "per_class": {
+          "No avalanche": {
+            "precision": 0.5725190839694656,
+            "recall": 0.5813953488372093,
+            "f1": 0.5769230769230769,
+            "support": 129
+          },
+          "Glide avalanche": {
+            "precision": 0.6597938144329897,
+            "recall": 0.7441860465116279,
+            "f1": 0.6994535519125683,
+            "support": 86
+          },
+          "Loose-snow avalanche": {
+            "precision": 0.3173076923076923,
+            "recall": 0.66,
+            "f1": 0.42857142857142855,
+            "support": 50
+          },
+          "Slab avalanche": {
+            "precision": 0.7358490566037735,
+            "recall": 0.5176991150442478,
+            "f1": 0.6077922077922078,
+            "support": 226
+          }
+        }
+      },
+      "binary_detection": {
+        "accuracy": 0.7739307535641547,
+        "precision": 0.8311345646437994,
+        "recall": 0.8701657458563536,
+        "f1": 0.8502024291497976,
+        "auc": 0.8012762859223093,
+        "threshold": 0.5,
+        "positive_labels": 362,
+        "negative_labels": 129
+      }
+    },
+    "pytorch_vs_onnx": {
+      "class_agreement": 0.8370672097759674,
+      "probability_mae": 0.0792543813586235,
+      "probability_max_abs_diff": 0.7832762002944946
+    },
+    "robustness_source_pytorch": [
+      {
+        "operation": "Original",
+        "accuracy_4class": 0.5906,
+        "f1_macro_4class": 0.5813,
+        "precision_detection": 0.8311,
+        "recall_detection": 0.8702,
+        "f1_detection": 0.8502,
+        "delta_f1_detection": 0.0
+      },
+      {
+        "operation": "Mean filter (3\u00d73)",
+        "accuracy_4class": 0.5397,
+        "f1_macro_4class": 0.5382,
+        "precision_detection": 0.8553,
+        "recall_detection": 0.7514,
+        "f1_detection": 0.8,
+        "delta_f1_detection": -0.0502
+      },
+      {
+        "operation": "Gaussian filter (5\u00d75)",
+        "accuracy_4class": 0.5092,
+        "f1_macro_4class": 0.5117,
+        "precision_detection": 0.869,
+        "recall_detection": 0.6961,
+        "f1_detection": 0.773,
+        "delta_f1_detection": -0.0772
+      },
+      {
+        "operation": "Median filter (5\u00d75)",
+        "accuracy_4class": 0.4318,
+        "f1_macro_4class": 0.437,
+        "precision_detection": 0.8852,
+        "recall_detection": 0.511,
+        "f1_detection": 0.648,
+        "delta_f1_detection": -0.2022
+      },
+      {
+        "operation": "Rotation (15\u00b0)",
+        "accuracy_4class": 0.5723,
+        "f1_macro_4class": 0.5735,
+        "precision_detection": 0.8435,
+        "recall_detection": 0.8039,
+        "f1_detection": 0.8232,
+        "delta_f1_detection": -0.027
+      },
+      {
+        "operation": "Translation (15 px, 10 px)",
+        "accuracy_4class": 0.5479,
+        "f1_macro_4class": 0.5499,
+        "precision_detection": 0.8246,
+        "recall_detection": 0.8702,
+        "f1_detection": 0.8468,
+        "delta_f1_detection": -0.0034
+      },
+      {
+        "operation": "Scaling (1.15\u00d7)",
+        "accuracy_4class": 0.5927,
+        "f1_macro_4class": 0.5787,
+        "precision_detection": 0.8438,
+        "recall_detection": 0.8508,
+        "f1_detection": 0.8473,
+        "delta_f1_detection": -0.0029
+      }
+    ]
+  },
+  "artifacts": {
+    "onnx_int8": {
+      "file": "avalanche_resnet50_int8.onnx",
+      "bytes": 24023351,
+      "sha256": "594f160250b4b6013ce79d63c746c2c0bd24c806f3498cc2fccc50140b90aa60"
+    }
+  },
+  "limitations": [
+    "Image-level classification only; the model does not localize or measure avalanches.",
+    "Trained on photographs from the Alps; performance in the Andes is not established.",
+    "The heatmap is an explanation of the classifier, not an avalanche severity map.",
+    "The reported metrics come from a limited course run and are not an operational safety guarantee."
+  ]
+}

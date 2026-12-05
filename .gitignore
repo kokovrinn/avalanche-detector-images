@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Data and large model checkpoints
+data/
+models/checkpoints/
+models/*.onnx
+*.pt
+*.pth
+
+# Local tooling
+.tools/
+
+# Original course notebooks (not versioned; see notebooks/README.md)
+notebooks/legacy/
+
+# Frontend
+web/node_modules/
+web/dist/
+web/.vite/
+playwright-report/
+test-results/
+blob-report/
+
+# Environment
+.env
+.env.local

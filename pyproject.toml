@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "avalanche-detector"
+version = "0.1.0"
+description = "ResNet-50 avalanche detection from mountain photographs, with a browser-based ONNX demo."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Avalanche Detector contributors" }]
+keywords = ["avalanche", "computer-vision", "resnet", "onnx", "grad-cam"]
+dependencies = [
+  "numpy>=1.26",
+  "pillow>=10.2",
+  "torch>=2.4",
+  "torchvision>=0.19",
+  "onnx>=1.16",
+  "onnxruntime>=1.19",
+  "requests>=2.31",
+  "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+train = [
+  "matplotlib>=3.8",
+  "pandas>=2.2",
+  "scikit-learn>=1.4",
+]
+dev = [
+  "matplotlib>=3.8",
+  "pandas>=2.2",
+  "pytest>=8.2",
+  "ruff>=0.6",
+  "scikit-learn>=1.4",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/avalanche_detector"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+  "integration: requires the exported ONNX model or the UIBK dataset",
+]

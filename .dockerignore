@@ -1,0 +1,12 @@
+.git
+.venv
+.tools
+data
+models/checkpoints
+node_modules
+web/node_modules
+web/dist
+docs/figures
+__pycache__
+.pytest_cache
+.ruff_cache

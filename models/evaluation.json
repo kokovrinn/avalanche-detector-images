@@ -1,0 +1,103 @@
+{
+  "test_images": 491,
+  "pytorch": {
+    "four_class": {
+      "accuracy": 0.5885947046843177,
+      "f1_macro": 0.5781850662998205,
+      "per_class": {
+        "No avalanche": {
+          "precision": 0.5725190839694656,
+          "recall": 0.5813953488372093,
+          "f1": 0.5769230769230769,
+          "support": 129
+        },
+        "Glide avalanche": {
+          "precision": 0.6597938144329897,
+          "recall": 0.7441860465116279,
+          "f1": 0.6994535519125683,
+          "support": 86
+        },
+        "Loose-snow avalanche": {
+          "precision": 0.3173076923076923,
+          "recall": 0.66,
+          "f1": 0.42857142857142855,
+          "support": 50
+        },
+        "Slab avalanche": {
+          "precision": 0.7358490566037735,
+          "recall": 0.5176991150442478,
+          "f1": 0.6077922077922078,
+          "support": 226
+        }
+      }
+    },
+    "binary_detection": {
+      "accuracy": 0.7739307535641547,
+      "precision": 0.8311345646437994,
+      "recall": 0.8701657458563536,
+      "f1": 0.8502024291497976,
+      "auc": 0.8012762859223093,
+      "threshold": 0.5,
+      "positive_labels": 362,
+      "negative_labels": 129
+    }
+  },
+  "onnx_int8": {
+    "four_class": {
+      "accuracy": 0.604887983706721,
+      "f1_macro": 0.5854020276633374,
+      "per_class": {
+        "No avalanche": {
+          "precision": 0.5491803278688525,
+          "recall": 0.5193798449612403,
+          "f1": 0.5338645418326693,
+          "support": 129
+        },
+        "Glide avalanche": {
+          "precision": 0.6588235294117647,
+          "recall": 0.6511627906976745,
+          "f1": 0.6549707602339181,
+          "support": 86
+        },
+        "Loose-snow avalanche": {
+          "precision": 0.4,
+          "recall": 0.64,
+          "f1": 0.49230769230769234,
+          "support": 50
+        },
+        "Slab avalanche": {
+          "precision": 0.696078431372549,
+          "recall": 0.6283185840707964,
+          "f1": 0.6604651162790698,
+          "support": 226
+        }
+      }
+    },
+    "binary_detection": {
+      "accuracy": 0.780040733197556,
+      "precision": 0.8290155440414507,
+      "recall": 0.8839779005524862,
+      "f1": 0.8556149732620321,
+      "auc": 0.7724956100903678,
+      "threshold": 0.5,
+      "positive_labels": 362,
+      "negative_labels": 129
+    }
+  },
+  "comparison": {
+    "class_agreement": 0.8370672097759674,
+    "probability_mae": 0.0792543813586235,
+    "probability_max_abs_diff": 0.7832762002944946
+  },
+  "class_counts": {
+    "No avalanche": 129,
+    "Glide avalanche": 86,
+    "Loose-snow avalanche": 50,
+    "Slab avalanche": 226
+  },
+  "files": {
+    "checkpoint": "avalanche_resnet50.pt",
+    "onnx": "avalanche_resnet50_int8.onnx",
+    "manifest": "test_manifest.csv"
+  }
+}
