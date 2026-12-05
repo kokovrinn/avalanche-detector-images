@@ -26,8 +26,12 @@ leave the device.
 
 - **Four classes:** no avalanche, glide avalanche, loose-snow avalanche, slab avalanche.
 - **Binary verdict:** `P(avalanche) = 1 - P(no avalanche)` with a 0.50 decision threshold.
+- **Adjustable operating point:** move the detection threshold in the UI and see the verdict and
+  CAM update. The model-card metrics are reported at 0.50.
 - **Explanation:** a gradient-free CAM computed from the `layer4` feature map and the final
   fully-connected weights.
+- **Transparent model card:** per-class precision/recall/F1, robustness table and quantization
+  agreement, all visible in the app.
 - **Private by design:** preprocessing, inference and heatmaps all happen in the browser. There is
   no upload endpoint and no analytics.
 - **Bilingual and accessible:** English and Spanish UI, light and dark themes, 85–125% font scaling

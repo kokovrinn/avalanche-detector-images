@@ -25,6 +25,18 @@ test("loads the ONNX model and classifies the four held-out examples", async ({ 
     await expect(page.locator(".probability-value")).toHaveCount(4);
   }
 
+  const slider = page.locator("#detection-threshold");
+  await expect(slider).toHaveValue("0.5");
+  await slider.evaluate((element) => {
+    const input = element as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    setter?.call(input, "0.65");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await expect(page.locator(".threshold-heading output")).toHaveText("0.65");
+  await expect(page.locator(".score-note")).toContainText("0.65");
+
   // Regression: the heatmap canvas must redraw after switching back from Original.
   await page.getByRole("button", { name: "Original", exact: true }).click();
   await page.getByRole("button", { name: "Heatmap", exact: true }).click();

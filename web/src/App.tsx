@@ -15,7 +15,7 @@ import {
   type Locale,
   type Theme,
 } from "./lib/i18n";
-import { BASE, loadModelAssets, predict, type LoadProgress } from "./lib/model";
+import { BASE, loadModelAssets, predict, reclassify, type LoadProgress } from "./lib/model";
 import { prepareImage, type PreparedImage } from "./lib/preprocess";
 import type { ExampleImage, ModelAssets, Prediction } from "./lib/types";
 
@@ -35,6 +35,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [threshold, setThreshold] = useState(0.5);
   const [locale, setLocale] = useState<Locale>(preferredLocale);
   const [theme, setTheme] = useState<Theme>(preferredTheme);
   const [fontScale, setFontScale] = useState(preferredFontScale);
@@ -131,7 +132,7 @@ export default function App() {
           pendingFile.current = nextFile;
           return;
         }
-        const result = await predict(assets, image);
+        const result = await predict(assets, image, threshold);
         setPrediction(result);
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : copy.errors.imageProcess);
@@ -139,7 +140,7 @@ export default function App() {
         setBusy(false);
       }
     },
-    [assets, copy],
+    [assets, copy, threshold],
   );
 
   useEffect(() => {
@@ -148,13 +149,20 @@ export default function App() {
     if (!queued || !prepared || prediction) return;
     pendingFile.current = null;
     setBusy(true);
-    predict(assets, prepared)
+    predict(assets, prepared, threshold)
       .then(setPrediction)
       .catch((cause: unknown) =>
         setError(cause instanceof Error ? cause.message : copy.errors.modelRun),
       )
       .finally(() => setBusy(false));
-  }, [assets, prepared, prediction, copy]);
+  }, [assets, prepared, prediction, copy, threshold]);
+
+  useEffect(() => {
+    if (!assets || !prediction) return;
+    setPrediction((current) =>
+      current ? reclassify(current, assets, threshold) : current,
+    );
+  }, [assets, threshold]);
 
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
@@ -235,7 +243,7 @@ export default function App() {
             <a href="#how">{copy.nav.how}</a>
             <a href="#model">{copy.nav.model}</a>
           </nav>
-          <GitHubLink repository={REPOSITORY_SLUG} copy={copy} />
+          <GitHubLink repository={REPOSITORY_SLUG} copy={copy} locale={locale} />
           <HeaderControls
             copy={copy}
             locale={locale}
@@ -326,6 +334,8 @@ export default function App() {
             prepared={prepared}
             copy={copy}
             locale={locale}
+            threshold={threshold}
+            onThresholdChange={setThreshold}
             onReset={newPhoto}
           />
         </div>

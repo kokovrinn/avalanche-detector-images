@@ -17,10 +17,20 @@ interface ResultPanelProps {
   prepared: PreparedImage | null;
   copy: Copy;
   locale: Locale;
+  threshold: number;
+  onThresholdChange: (threshold: number) => void;
   onReset: () => void;
 }
 
-export function ResultPanel({ prediction, prepared, copy, locale, onReset }: ResultPanelProps) {
+export function ResultPanel({
+  prediction,
+  prepared,
+  copy,
+  locale,
+  threshold,
+  onThresholdChange,
+  onReset,
+}: ResultPanelProps) {
   if (!prediction || !prepared) {
     return (
       <section className="panel result-panel empty-result" aria-labelledby="result-title">
@@ -93,6 +103,24 @@ export function ResultPanel({ prediction, prepared, copy, locale, onReset }: Res
         <p className="score-note">
           {copy.result.thresholdNote(formatDecimal(prediction.threshold, locale, 2))}
         </p>
+      </div>
+
+      <div className="threshold-control">
+        <div className="threshold-heading">
+          <label htmlFor="detection-threshold">{copy.result.thresholdLabel}</label>
+          <output htmlFor="detection-threshold">{formatDecimal(threshold, locale, 2)}</output>
+        </div>
+        <input
+          id="detection-threshold"
+          type="range"
+          min="0.1"
+          max="0.9"
+          step="0.05"
+          value={threshold}
+          onChange={(event) => onThresholdChange(Number(event.target.value))}
+          aria-describedby="threshold-hint"
+        />
+        <p id="threshold-hint">{copy.result.thresholdHint(formatDecimal(0.5, locale, 2))}</p>
       </div>
 
       <HeatmapViewer prepared={prepared} prediction={prediction} copy={copy} />

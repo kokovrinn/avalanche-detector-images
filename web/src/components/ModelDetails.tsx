@@ -94,6 +94,40 @@ export function ModelDetails({ card, copy, locale }: ModelDetailsProps) {
         ) : null}
       </div>
 
+      {production ? (
+        <details className="robustness per-class">
+          <summary>{copy.model.perClassSummary}</summary>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{copy.model.classColumn}</th>
+                  <th scope="col">{copy.model.precision}</th>
+                  <th scope="col">{copy.model.recall}</th>
+                  <th scope="col">{copy.model.f1}</th>
+                  <th scope="col">{copy.model.support}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {card.classes.map((className, index) => {
+                  const metrics = production.four_class.per_class[className];
+                  if (!metrics) return null;
+                  return (
+                    <tr key={className}>
+                      <td>{copy.classes[CLASS_SLUGS[index]].full}</td>
+                      <td>{formatPercent(metrics.precision, locale)}</td>
+                      <td>{formatPercent(metrics.recall, locale)}</td>
+                      <td>{formatPercent(metrics.f1, locale)}</td>
+                      <td>{metrics.support}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      ) : null}
+
       {robustness.length > 0 ? (
         <details className="robustness">
           <summary>{copy.model.robustnessSummary}</summary>

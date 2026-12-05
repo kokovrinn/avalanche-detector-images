@@ -102,16 +102,26 @@ function argmax(values: ArrayLike<number>): number {
 export async function predict(
   assets: ModelAssets,
   prepared: PreparedImage,
+  threshold = assets.fc.threshold ?? 0.5,
 ): Promise<Prediction> {
   const input = new ort.Tensor("float32", prepared.data, [1, 3, prepared.height, prepared.width]);
   const outputs = await assets.session.run({ input });
   const logits = outputs.logits?.data as Float32Array;
   const features = outputs.features?.data as Float32Array;
   const featureDims = outputs.features?.dims as readonly number[];
-
   const probabilities = softmax(logits);
+
+  return buildPrediction(features, featureDims, probabilities, assets, threshold);
+}
+
+function buildPrediction(
+  features: Float32Array,
+  featureDims: readonly number[],
+  probabilities: number[],
+  assets: ModelAssets,
+  threshold: number,
+): Prediction {
   const avalancheProbability = 1 - probabilities[0];
-  const threshold = assets.fc.threshold ?? 0.5;
   const isAvalanche = avalancheProbability >= threshold;
   const classIndex = isAvalanche ? argmax(probabilities.slice(1)) + 1 : 0;
   const avalancheTypeIndex = argmax(probabilities.slice(1)) + 1;
@@ -135,7 +145,23 @@ export async function predict(
     avalancheTypeIndex,
     avalancheTypeName: classes[avalancheTypeIndex],
     cam,
+    features,
+    featureDims,
   };
+}
+
+export function reclassify(
+  prediction: Prediction,
+  assets: ModelAssets,
+  threshold: number,
+): Prediction {
+  return buildPrediction(
+    prediction.features,
+    prediction.featureDims,
+    prediction.probabilities,
+    assets,
+    threshold,
+  );
 }
 
 export { BASE };

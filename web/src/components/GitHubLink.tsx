@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
 
-import type { Copy } from "../lib/i18n";
-import { GitHubIcon } from "./Icons";
+import { formatCompactNumber, type Copy, type Locale } from "../lib/i18n";
+import { GitHubIcon, StarIcon } from "./Icons";
 
 interface GitHubLinkProps {
   repository: string;
   copy: Copy;
+  locale: Locale;
 }
 
 interface GitHubRepository {
   stargazers_count?: number;
 }
 
-export function GitHubLink({ repository, copy }: GitHubLinkProps) {
+export function GitHubLink({ repository, copy, locale }: GitHubLinkProps) {
   const [stars, setStars] = useState(0);
 
   useEffect(() => {
@@ -36,9 +37,10 @@ export function GitHubLink({ repository, copy }: GitHubLinkProps) {
 
   const href = `https://github.com/${repository}`;
   const hasStars = stars > 0;
+  const countLabel = hasStars ? formatCompactNumber(stars, locale) : copy.nav.star;
   const label = hasStars
     ? `${copy.nav.repo}: ${stars} ${copy.nav.stars}`
-    : copy.nav.repo;
+    : `${copy.nav.repo}: ${copy.nav.star}`;
 
   return (
     <a
@@ -50,7 +52,9 @@ export function GitHubLink({ repository, copy }: GitHubLinkProps) {
       title={label}
     >
       <GitHubIcon />
-      {hasStars ? <span className="github-count">{stars}</span> : null}
+      <span className="github-divider" aria-hidden="true" />
+      <StarIcon className="github-star-icon" />
+      <span className="github-count">{countLabel}</span>
     </a>
   );
 }

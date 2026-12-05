@@ -26,6 +26,7 @@ const en = {
     how: "How it works",
     model: "Model card",
     repo: "GitHub repository",
+    star: "Star",
     stars: "stars",
     preferences: "Display and language preferences",
   },
@@ -101,6 +102,9 @@ const en = {
     pAvalanche: "P(avalanche)",
     thresholdNote: (threshold: string) =>
       `Threshold ${threshold} · the score is the complement of the “no avalanche” class.`,
+    thresholdLabel: "Detection threshold",
+    thresholdHint: (defaultValue: string) =>
+      `Adjust the operating point. The reported metrics use ${defaultValue}.`,
     classProbabilities: "Class probabilities",
     softmax: "softmax · 4 classes",
     micro:
@@ -139,6 +143,12 @@ const en = {
     classes: "Classes",
     quantization: (agreement: string) =>
       `Quantization check: ${agreement} of test predictions match the PyTorch checkpoint. Aggregate metrics are preserved; individual decisions can change after int8 quantization.`,
+    perClassSummary: "Per-class metrics (int8)",
+    classColumn: "Class",
+    precision: "Precision",
+    recall: "Recall",
+    f1: "F1",
+    support: "Support",
     robustnessSummary: "Robustness to image processing (source PyTorch run)",
     operation: "Operation",
     detectionF1: "Detection F1",
@@ -212,6 +222,7 @@ const es: typeof en = {
     how: "Cómo funciona",
     model: "Ficha del modelo",
     repo: "Repositorio de GitHub",
+    star: "Estrella",
     stars: "estrellas",
     preferences: "Preferencias de idioma y visualización",
   },
@@ -288,6 +299,9 @@ const es: typeof en = {
     pAvalanche: "P(avalancha)",
     thresholdNote: (threshold: string) =>
       `Umbral ${threshold} · la puntuación es el complemento de la clase «sin avalancha».`,
+    thresholdLabel: "Umbral de detección",
+    thresholdHint: (defaultValue: string) =>
+      `Ajusta el punto de operación. Las métricas reportadas usan ${defaultValue}.`,
     classProbabilities: "Probabilidades por clase",
     softmax: "softmax · 4 clases",
     micro:
@@ -326,6 +340,12 @@ const es: typeof en = {
     classes: "Clases",
     quantization: (agreement: string) =>
       `Comprobación de cuantización: el ${agreement} de las predicciones de prueba coincide con el punto de control de PyTorch. Las métricas agregadas se mantienen; las decisiones individuales pueden cambiar tras la cuantización int8.`,
+    perClassSummary: "Métricas por clase (int8)",
+    classColumn: "Clase",
+    precision: "Precisión",
+    recall: "Sensibilidad",
+    f1: "F1",
+    support: "Soporte",
     robustnessSummary: "Robustez frente al procesamiento de imagen (ejecución original en PyTorch)",
     operation: "Operación",
     detectionF1: "F1 de detección",
@@ -449,4 +469,11 @@ export function formatMegabytes(bytes: number, locale: Locale): string {
     maximumFractionDigits: 1,
   }).format(bytes / 1_000_000);
   return `${value} MB`;
+}
+
+export function formatCompactNumber(value: number, locale: Locale): string {
+  return new Intl.NumberFormat(NUMBER_LOCALES[locale], {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(value);
 }

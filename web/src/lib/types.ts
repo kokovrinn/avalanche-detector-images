@@ -104,6 +104,8 @@ export interface Prediction {
   avalancheTypeIndex: number;
   avalancheTypeName: string;
   cam: CamResult;
+  features: Float32Array;
+  featureDims: readonly number[];
 }
 
 export interface ModelAssets {

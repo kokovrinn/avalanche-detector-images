@@ -213,9 +213,8 @@ button {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 34px;
   height: 34px;
-  padding: 0;
+  padding: 0 9px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--control-surface);
@@ -230,15 +229,22 @@ button {
     background-color 150ms ease;
 }
 
-.github-link.has-stars {
-  width: auto;
-  padding: 0 9px;
+.github-link > svg:first-child {
+  width: 17px;
+  height: 17px;
+  color: currentColor;
 }
 
-.github-link svg {
-  width: 18px;
-  height: 18px;
-  color: currentColor;
+.github-divider {
+  width: 1px;
+  height: 15px;
+  background: var(--border);
+}
+
+.github-star-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--warm);
 }
 
 .github-link:hover {
@@ -1200,6 +1206,48 @@ button {
   line-height: 1.5;
 }
 
+.threshold-control {
+  margin: 18px 0 6px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--control-surface);
+}
+
+.threshold-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.threshold-heading label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.threshold-heading output {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.threshold-control input[type="range"] {
+  width: 100%;
+  margin: 10px 0 7px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.threshold-control p {
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.66rem;
+  line-height: 1.5;
+}
+
 .heatmap-figure {
   margin: 24px 0;
 }
@@ -1872,6 +1920,17 @@ td {
 
   .site-nav {
     display: none;
+  }
+
+  .github-divider,
+  .github-star-icon,
+  .github-count {
+    display: none;
+  }
+
+  .github-link {
+    width: 34px;
+    padding: 0;
   }
 
   .header-right {
