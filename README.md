@@ -7,12 +7,13 @@ type, and produces a class activation map (CAM) showing which regions influenced
 There is no inference server: the ONNX model runs locally through WebAssembly, so images never
 leave the device.
 
-![Avalanche Detector desktop view](docs/screenshots/desktop.png)
+[![Avalanche Detector desktop view](docs/screenshots/desktop.png)](https://github.com/kokovrinn/avalanche-detector-images)
 
-![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
-![License: MIT](https://img.shields.io/badge/license-MIT-0f766e)
-![Dataset: Apache-2.0](https://img.shields.io/badge/dataset-Apache--2.0-2563eb)
-![Model: ONNX int8](https://img.shields.io/badge/model-ONNX%20int8-7c3aed)
+[![CI](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/ci.yml/badge.svg)](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/ci.yml)
+[![Deploy](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/kokovrinn/avalanche-detector-images/actions/workflows/deploy-pages.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0f766e)](LICENSE)
+[![Dataset: Apache-2.0](https://img.shields.io/badge/dataset-Apache--2.0-2563eb)](https://doi.org/10.48323/h07f4-qzd17)
+[![Model: ONNX int8](https://img.shields.io/badge/model-ONNX%20int8-7c3aed)](web/public/models)
 
 ## What it does
 
@@ -137,8 +138,11 @@ data/                     Local only (gitignored): UIBK archive
 
 ## Deployment
 
+Repository: [kokovrinn/avalanche-detector-images](https://github.com/kokovrinn/avalanche-detector-images).
+
 The included workflow builds the web app and publishes `web/dist` to GitHub Pages on every push to
-`main`.
+`main`. Pages must be enabled once for the repository (Settings → Pages → Build and deployment →
+GitHub Actions); after that the workflow handles every deploy.
 
 1. Create a public GitHub repository and push this project.
 2. In **Settings → Pages → Build and deployment**, choose **GitHub Actions**.
